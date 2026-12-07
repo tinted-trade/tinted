@@ -20,3 +20,5 @@ export const LiveTape = dynamic(() => import("./LivePerps").then((m) => m.LiveTa
   ssr: false,
   loading: () => <div className="tp-track tp-wait" aria-hidden="true" />,
 });
+
+export const HeroBackdrop = dynamic(() => import("./HeroBackdrop").then((m) => m.HeroBackdrop), { ssr: false });

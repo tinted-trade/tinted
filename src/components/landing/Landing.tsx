@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/brand";
 import { AssetIcon } from "@/components/AssetIcon";
-import { LiveMarketList, LivePerps } from "./Live";
+import { HeroBackdrop, LiveMarketList, LivePerps } from "./Live";
 import { MoneyFlow } from "./MoneyFlow";
 import { PredictionCard } from "./PredictionCard";
 import { Arrow, SiteFooter, SiteHeader } from "./SiteChrome";
@@ -14,6 +14,7 @@ export function Landing() {
 
       <main>
         <section className="l-hero">
+          <HeroBackdrop />
           <div className="l-wrap">
             <div className="l-grid l-hero-grid">
               <div className="l-hero-text">
