@@ -17,13 +17,14 @@ export const metadata: Metadata = {
     url: "/token",
     siteName: brand.name,
     type: "website",
-    images: [{ url: brand.logo.og, width: 1200, height: 630, alt: `${brand.name}. ${brand.tagline}` }],
+    images: [{ url: "/brand/og-token.png", width: 1200, height: 630, alt: "Every Tinted fee buys $TINTED and burns it." }],
   },
   twitter: {
     card: "summary_large_image",
+    site: brand.x.handle,
     title,
     description,
-    images: [brand.logo.og],
+    images: ["/brand/og-token.png"],
   },
 };
 

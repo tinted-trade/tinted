@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
   title: `${brand.name}. ${brand.tagline}`,
   description: brand.description,
+  applicationName: brand.name,
+  alternates: { canonical: "/" },
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: [
       { url: "/brand/favicon.svg", type: "image/svg+xml" },
@@ -17,12 +20,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${brand.name}. ${brand.tagline}`,
     description: brand.description,
+    url: "/",
     siteName: brand.name,
     type: "website",
     images: [{ url: brand.logo.og, width: 1200, height: 630, alt: `${brand.name}. ${brand.tagline}` }],
   },
   twitter: {
     card: "summary_large_image",
+    site: brand.x.handle,
+    creator: brand.x.handle,
     title: `${brand.name}. ${brand.tagline}`,
     description: brand.description,
     images: [brand.logo.og],

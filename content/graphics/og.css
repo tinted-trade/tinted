@@ -1,0 +1,389 @@
+/*
+ * Share (OG) images for tinted.trade, 1200 x 630 at 1x, rendered by render-og.mjs into public/brand.
+ * Key content stays inside the centred 1100 x 560 safe area (50 px in from each side, 35 px from top and bottom).
+ */
+@font-face {
+  font-family: "Archivo";
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url(../logo-v2/font/archivo-latin-var.woff2) format("woff2-variations");
+}
+
+:root {
+  --bg: #0b0b0a;
+  --panel: #111110;
+  --line: #252421;
+  --line-strong: #383733;
+  --text: #ebe8e2;
+  --muted: #8f8b83;
+  --faint: #5c5a54;
+  --tinted: #66635c;
+  --accent: #ee5b2b;
+  --accent-ink: #160a05;
+  --font: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --pad: 72px;
+  --strip: 106px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.4;
+  font-variation-settings: "wdth" 100;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+img,
+svg {
+  display: block;
+}
+
+.o {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(820px 330px at 22% 40px, rgba(235, 232, 226, 0.05), transparent 70%),
+    radial-gradient(620px 280px at 84% 60px, rgba(235, 232, 226, 0.03), transparent 70%),
+    var(--bg);
+}
+
+.o.on {
+  display: block;
+}
+
+/* ---------- The sun strip ---------- */
+
+.strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 5;
+}
+
+.strip-1 {
+  position: relative;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  padding: 10px var(--pad) 0;
+  background: #171715;
+  box-shadow: inset 0 1px 0 rgba(235, 232, 226, 0.07);
+  border-bottom: 1px solid rgba(235, 232, 226, 0.08);
+  overflow: hidden;
+}
+
+.strip-1::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 54%, rgba(235, 232, 226, 0.055) 62%, transparent 70%);
+}
+
+.strip-2 {
+  height: 11px;
+  background: #121211;
+  border-bottom: 1px solid rgba(235, 232, 226, 0.04);
+}
+
+.strip-3 {
+  height: 6px;
+  background: #0e0e0d;
+}
+
+.wordmark {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 118;
+  color: var(--text);
+}
+
+.wordmark svg {
+  display: inline;
+  width: 0.759em;
+  height: 0.687em;
+  overflow: visible;
+}
+
+.wordmark span {
+  margin-left: -0.03em;
+}
+
+/* ---------- Type ---------- */
+
+.h {
+  font-size: 64px;
+  font-weight: 500;
+  font-variation-settings: "wdth" 112;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.h.sm {
+  font-size: 50px;
+}
+
+.tint {
+  color: var(--tinted);
+}
+
+.k {
+  font-size: 15px;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.url {
+  position: absolute;
+  left: var(--pad);
+  bottom: 48px;
+  font-size: 17px;
+  color: var(--faint);
+  letter-spacing: 0.005em;
+}
+
+.body {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+}
+
+/* ---------- 1. Site ---------- */
+
+#o1 .backdrop {
+  position: absolute;
+  left: 0;
+  top: var(--strip);
+  z-index: -1;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.75) 45%, #000 70%);
+}
+
+#o1 .body {
+  top: 196px;
+  right: 190px;
+}
+
+/* ---------- 2. Token ---------- */
+
+#o2 .body {
+  top: 150px;
+}
+
+#o2 .h {
+  max-width: 860px;
+}
+
+#o2 .flow {
+  display: flex;
+  align-items: center;
+  margin-top: 40px;
+}
+
+#o2 .srcs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#o2 .chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 43px;
+  padding: 0 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#o2 .chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+#o2 .srcs .chip {
+  width: 232px;
+}
+
+#o2 .chip b {
+  margin-left: auto;
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+#o2 .join {
+  margin: 0 6px 0 8px;
+}
+
+#o2 .pct {
+  width: 92px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+#o2 .pct b {
+  display: block;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+#o2 .arr {
+  margin: 0 12px;
+}
+
+#o2 .chip.big {
+  height: 60px;
+  padding: 0 20px;
+  gap: 12px;
+}
+
+#o2 .chip.big b {
+  margin-left: 0;
+  font-size: 26px;
+  font-variation-settings: "wdth" 108;
+}
+
+#o2 .chip.burn {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--line));
+  background: linear-gradient(180deg, #2a140c 0%, #150c08 100%);
+  box-shadow: 0 20px 60px -20px rgba(238, 91, 43, 0.4);
+  color: var(--accent);
+}
+
+#o2 .split {
+  margin-top: 40px;
+}
+
+#o2 .split .k {
+  margin-bottom: 10px;
+}
+
+#o2 .bar {
+  display: flex;
+  gap: 3px;
+  height: 46px;
+}
+
+#o2 .seg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+#o2 .seg b {
+  font-size: 20px;
+  font-weight: 600;
+  font-variation-settings: "wdth" 108;
+  letter-spacing: -0.02em;
+}
+
+#o2 .s-burn {
+  flex: 50 1 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+#o2 .s-met {
+  flex: 60 1 0;
+  background: color-mix(in srgb, var(--text) 40%, var(--bg));
+  color: var(--bg);
+}
+
+#o2 .s-team {
+  flex: 190 1 0;
+  background: color-mix(in srgb, var(--text) 15%, var(--bg));
+  color: var(--text);
+}
+
+/* ---------- 3. Trade ---------- */
+
+#o3 .body {
+  top: 160px;
+  right: auto;
+  width: 360px;
+}
+
+#o3 .h {
+  font-size: 46px;
+  text-wrap: auto;
+}
+
+/* The terminal at 1440 wide, cropped to the chart and the ticket (CSS x 250 to 1440, y 142 to 871, above the footer). */
+#o3 .frame {
+  --s: 0.5588;
+  position: absolute;
+  right: var(--pad);
+  top: 156px;
+  width: calc(1190px * var(--s));
+  height: calc(729px * var(--s));
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 6px rgba(235, 232, 226, 0.025),
+    0 40px 90px -30px rgba(0, 0, 0, 0.9);
+}
+
+#o3 .frame img {
+  position: absolute;
+  width: calc(1440px * var(--s));
+  height: calc(900px * var(--s));
+  left: calc(-250px * var(--s));
+  top: calc(-142px * var(--s));
+  max-width: none;
+}
+
+/* The crop's left edge fades into the frame, so no cut label shows. */
+#o3 .frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background: linear-gradient(90deg, var(--bg) 20%, transparent);
+}
