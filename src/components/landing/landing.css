@@ -1333,40 +1333,6 @@ li.mf-tx.is-hit .addr.mine-tinted {
   color: var(--nd-text);
 }
 
-/* ---------- Fees ---------- */
-
-.l-fees-title {
-  grid-column: 1 / 5;
-}
-
-.l-fees-body {
-  grid-column: 6 / 13;
-}
-
-.l-table {
-  margin: 0 0 20px;
-  border-bottom: 1px solid var(--nd-line);
-}
-
-.l-table > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 24px;
-  padding: 15px 0;
-  border-top: 1px solid var(--nd-line);
-}
-
-.l-table dt {
-  color: var(--nd-muted);
-}
-
-.l-table dd {
-  margin: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-
 /* ---------- Partners ---------- */
 
 .l-partners-wrap {
@@ -1582,9 +1548,7 @@ li.mf-tx.is-hit .addr.mine-tinted {
   .l-how-head .l-h2,
   .l-how-copy,
   .l-how-foot .l-note,
-  .l-markets-pred,
-  .l-fees-title,
-  .l-fees-body {
+  .l-markets-pred {
     grid-column: 1 / -1;
   }
 
@@ -1594,10 +1558,6 @@ li.mf-tx.is-hit .addr.mine-tinted {
 
   .l-how-copy {
     margin-top: 20px;
-  }
-
-  .l-fees-body {
-    margin-top: 28px;
   }
 
   .l-actions {

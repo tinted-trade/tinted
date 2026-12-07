@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/brand";
-import { PERPS_FEE_RATE, PREDICTIONS_FEE_RATE, fmtRate } from "@/lib/fees";
 import { AssetIcon } from "@/components/AssetIcon";
-import { LiveMarketList, LivePerps, PhoenixTakerFee } from "./Live";
+import { LiveMarketList, LivePerps } from "./Live";
 import { MoneyFlow } from "./MoneyFlow";
 import { PredictionCard } from "./PredictionCard";
 import { Arrow, SiteFooter, SiteHeader } from "./SiteChrome";
@@ -86,44 +85,6 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="fees" className="l-section l-fees">
-          <div className="l-wrap l-grid">
-            <h2 className="l-h2 l-fees-title">Fees and limits</h2>
-            <div className="l-fees-body">
-              <dl className="l-table">
-                <div>
-                  <dt>Private withdrawal</dt>
-                  <dd className="tnum">0.35% + 0.376 USDC</dd>
-                </div>
-                <div>
-                  <dt>Smallest withdrawal</dt>
-                  <dd className="tnum">2 USDC</dd>
-                </div>
-                <div>
-                  <dt>Phoenix perps</dt>
-                  <dd>
-                    <PhoenixTakerFee />
-                  </dd>
-                </div>
-                <div>
-                  <dt>Smallest prediction</dt>
-                  <dd className="tnum">$5</dd>
-                </div>
-                <div>
-                  <dt>Tinted fee, perps</dt>
-                  <dd className="tnum">{fmtRate(PERPS_FEE_RATE)}</dd>
-                </div>
-                <div>
-                  <dt>Tinted fee, predictions</dt>
-                  <dd className="tnum">{fmtRate(PREDICTIONS_FEE_RATE)}</dd>
-                </div>
-              </dl>
-              <p className="l-note">
-                Partner fees can change. You see every fee before you confirm.
-              </p>
-            </div>
-          </div>
-        </section>
 
         <section id="built-with" className="l-partners-wrap" aria-label="Built with">
           <div className="l-wrap">

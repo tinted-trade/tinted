@@ -202,13 +202,6 @@ export function LiveMarketList({ limit = 6 }: { limit?: number }) {
   );
 }
 
-/** Phoenix's taker fee on SOL-PERP, live, for the fees table. */
-export function PhoenixTakerFee() {
-  const fee = useMarkets((s) => s.markets[SYMBOL]?.takerFee);
-  if (fee == null) return <span className="faint">Set by Phoenix per market</span>;
-  return <span className="tnum">{(fee * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}% taker on SOL-PERP</span>;
-}
-
 /**
  * The tape under the header: every busy Phoenix market, live, sliding past.
  * Two copies of the list make the loop seamless; the second is hidden from

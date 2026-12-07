@@ -36,7 +36,6 @@ export function SiteHeader({ page }: { page: Page }) {
           <nav className="l-nav" aria-label="Page">
             <a href={section(page, "how")}>How it works</a>
             <a href={section(page, "markets")}>Markets</a>
-            <a href={section(page, "fees")}>Fees</a>
             <Link href={TOKEN_PATH} className="l-nav-token" aria-current={page === "token" ? "page" : undefined}>
               $TINTED
             </Link>
@@ -71,7 +70,6 @@ export function SiteFooter({ page, children }: { page: Page; children?: React.Re
           <nav className="l-footer-nav" aria-label="Footer">
             <Link href={brand.terminalPath}>Perps</Link>
             <Link href={`${brand.terminalPath}/predictions`}>Predictions</Link>
-            <a href={section(page, "fees")}>Fees</a>
             <Link href={TOKEN_PATH} aria-current={page === "token" ? "page" : undefined}>
               $TINTED
             </Link>

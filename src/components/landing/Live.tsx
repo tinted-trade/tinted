@@ -16,11 +16,6 @@ export const LiveMarketList = dynamic(() => import("./LivePerps").then((m) => m.
   loading: () => <div className="ml ml-loading" aria-hidden="true" />,
 });
 
-export const PhoenixTakerFee = dynamic(() => import("./LivePerps").then((m) => m.PhoenixTakerFee), {
-  ssr: false,
-  loading: () => <span className="faint">Set by Phoenix per market</span>,
-});
-
 export const LiveTape = dynamic(() => import("./LivePerps").then((m) => m.LiveTape), {
   ssr: false,
   loading: () => <div className="tp-track tp-wait" aria-hidden="true" />,
