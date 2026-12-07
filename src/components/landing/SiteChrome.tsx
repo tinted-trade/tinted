@@ -20,6 +20,26 @@ export function Arrow() {
   );
 }
 
+/** The X logo (the mark from X's brand toolkit), in the text colour. */
+export function XLogo({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+      />
+    </svg>
+  );
+}
+
+function XLink({ className }: { className: string }) {
+  return (
+    <a href={brand.x.href} target="_blank" rel="noopener noreferrer" className={className} aria-label={`${brand.name} on X, ${brand.x.handle}`}>
+      <XLogo />
+    </a>
+  );
+}
+
 export const TOKEN_PATH = "/token";
 
 const section = (page: Page, id: string) => (page === "home" ? `#${id}` : `/#${id}`);
@@ -39,6 +59,7 @@ export function SiteHeader({ page }: { page: Page }) {
             <Link href={TOKEN_PATH} className="l-nav-token" aria-current={page === "token" ? "page" : undefined}>
               $TINTED
             </Link>
+            <XLink className="l-nav-x" />
             <Link href={brand.terminalPath} className="l-nav-cta">
               Open terminal
               <Arrow />
@@ -73,6 +94,7 @@ export function SiteFooter({ page, children }: { page: Page; children?: React.Re
             <Link href={TOKEN_PATH} aria-current={page === "token" ? "page" : undefined}>
               $TINTED
             </Link>
+            <XLink className="l-footer-x" />
           </nav>
         </div>
         {brand.hackathon && (

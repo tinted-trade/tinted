@@ -31,6 +31,8 @@ export const brand = {
     "A second wallet for trading, kept in this browser and funded privately.",
   /** Public address of the site. Used for metadata and the share image. Domain not bought yet. */
   url: "https://tinted.trade",
+  /** The X account, linked with the X logo in the header and footer. */
+  x: { handle: "@tintedtrade", href: "https://x.com/tintedtrade" },
   /** Where "Open terminal" goes. */
   terminalPath: "/trade",
   /** Mark and wordmark files (the React versions live in src/components/landing/Logo.tsx). */

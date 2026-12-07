@@ -1,7 +1,18 @@
 /*
  * Additions for the shared header and footer (SiteChrome.tsx), on top of landing.css:
- * the $TINTED link, which stays in the header on phones, and the current page.
+ * the $TINTED link and the X logo, which stay in the header on phones, and the current page.
  */
+
+.l-header .l-nav a.l-nav-x,
+.l-footer .l-footer-nav a.l-footer-x {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* An icon, not a word: no underline sweep. */
+.l-header .l-nav a.l-nav-x::after {
+  display: none;
+}
 
 .l-header .l-nav a.l-nav-token {
   font-weight: 500;
@@ -20,6 +31,10 @@
 @media (max-width: 820px) {
   .l-header .l-nav a.l-nav-token {
     display: inline;
+  }
+
+  .l-header .l-nav a.l-nav-x {
+    display: inline-flex;
   }
 
   .l-header .l-nav {
