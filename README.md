@@ -8,7 +8,8 @@ Your main wallet is public, and so is everything it trades. Tinted gives you a s
 trading Phoenix perps and Jupiter prediction markets, and funds it through the Privacy Cash pool, so
 there is no on-chain transfer from one to the other.
 
-A Solana Perps and Prediction Markets Hackathon entry, December 2026.
+A Solana Perps and Prediction Markets Hackathon entry, December 2026. The write-up for judges is in
+[SUBMISSION.md](SUBMISSION.md).
 
 Site: [tinted.trade](https://tinted.trade) · X: [@tintedtrade](https://x.com/tintedtrade)
 
