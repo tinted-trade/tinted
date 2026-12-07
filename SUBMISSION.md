@@ -187,5 +187,5 @@ Built solo. X: [@tintedtrade](https://x.com/tintedtrade)
 
 - Site: [tinted.trade](https://tinted.trade)
 - Repository: [github.com/tinted-trade/tinted](https://github.com/tinted-trade/tinted)
-- Video: submitted with the entry
+- Video: [tinted.trade/tinted-demo.mp4](https://tinted.trade/tinted-demo.mp4)
 - X: [@tintedtrade](https://x.com/tintedtrade)

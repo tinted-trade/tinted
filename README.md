@@ -11,7 +11,7 @@ there is no on-chain transfer from one to the other.
 A Solana Perps and Prediction Markets Hackathon entry, December 2026. The write-up for judges is in
 [SUBMISSION.md](SUBMISSION.md).
 
-Site: [tinted.trade](https://tinted.trade) · X: [@tintedtrade](https://x.com/tintedtrade)
+Site: [tinted.trade](https://tinted.trade) · X: [@tintedtrade](https://x.com/tintedtrade) · Video: [tinted.trade/tinted-demo.mp4](https://tinted.trade/tinted-demo.mp4)
 
 ## The terminal
 
