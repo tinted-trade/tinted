@@ -15,7 +15,7 @@ import { AddFunds, CashOut } from "./Money";
 
 /** The line between the two wallets, cut in the middle: funds pass through the privacy pool. */
 function Cut({ on }: { on: boolean }) {
-  const stroke = on ? "var(--nd-accent)" : "var(--nd-faint)";
+  const stroke = on ? "var(--t-accent)" : "var(--t-faint)";
   return (
     <div className="flex w-[92px] items-center" aria-hidden title="Funds pass through the Privacy Cash pool">
       <span className="h-px flex-1 bg-line-strong" />
@@ -24,7 +24,7 @@ function Cut({ on }: { on: boolean }) {
       </svg>
       <span className="h-px flex-1 bg-line-strong" />
       <svg width="5" height="7" viewBox="0 0 5 7" className="shrink-0">
-        <path d="M0 0 L5 3.5 L0 7 Z" fill="var(--nd-line-strong)" />
+        <path d="M0 0 L5 3.5 L0 7 Z" fill="var(--t-line-strong)" />
       </svg>
     </div>
   );
@@ -39,7 +39,7 @@ function Steps({ at }: { at: 0 | 1 | 2 }) {
         <li key={label} className={`flex items-baseline gap-2 text-[12px] ${i === at ? "text-text" : i < at ? "text-muted" : "text-faint"}`}>
           {i < at ? (
             <svg width="10" height="8" viewBox="0 0 10 8" className="self-center" aria-hidden>
-              <path d="M1 4 L4 7 L9 1" stroke="var(--nd-accent)" strokeWidth="1.4" fill="none" />
+              <path d="M1 4 L4 7 L9 1" stroke="var(--t-accent)" strokeWidth="1.4" fill="none" />
             </svg>
           ) : (
             <span className={`num text-[11px] ${i === at ? "text-accent" : ""}`}>{i + 1}</span>
@@ -207,10 +207,7 @@ export function AccountBand() {
             <Cut on={unlocked} />
             <div className="relative flex">
               <button className="group flex flex-col justify-center gap-1 text-left" onClick={() => toggle("wallet")}>
-                <span className="flex items-center gap-1.5">
-                  <span className={`h-1.5 w-1.5 rounded-full ${unlocked ? "bg-accent" : "bg-faint"}`} />
-                  <Caps>Tinted wallet</Caps>
-                </span>
+                <Caps>Tinted wallet</Caps>
                 <span className="flex items-baseline gap-2 whitespace-nowrap text-[12px]">
                   <span className="num text-text transition-colors group-hover:text-accent">{desk.address ? shortAddr(desk.address) : ""}</span>
                   {!unlocked && !desk.resuming && <span className="text-faint">Locked</span>}

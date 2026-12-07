@@ -1,15 +1,14 @@
 /**
  * Contract between the terminal UI and the privacy module.
  *
- * The UI (src/app, src/components, src/lib/perps) only imports from
- * "@/lib/privacy", which must export `privacy: PrivacyModule` (see the bottom
- * of this file). Everything in this file is types only, so either side can
- * build against it before the other is finished.
+ * The UI imports from "@/lib/privacy", which exports `privacy: PrivacyModule`
+ * for the backend in use (Privacy Cash by default, Privacy Rings as an option).
+ * This file holds types only.
  *
  * Flow:
- *   main wallet --shield--> Privacy Ring --withdrawToDesk--> desk wallet
+ *   main wallet --shield--> privacy pool --withdrawToDesk--> desk wallet
  *   desk wallet trades on Phoenix / Jupiter
- *   desk wallet --returnToMain--> Privacy Ring --> main wallet
+ *   desk wallet --returnToMain--> privacy pool --> main wallet
  *
  * Amounts are plain numbers in UI units (1.5 = 1.5 USDC), never atoms.
  * All functions that move funds must build, sign with the given signer and
@@ -204,10 +203,3 @@ export interface PrivacyQuote extends PrivacyQuoteLeg {
   /** Privacy hints for this amount and this moment. Plain sentences, empty when there is nothing to add. */
   warnings: string[];
 }
-
-/*
- * src/lib/privacy/index.ts must export:
- *
- *   export const privacy: PrivacyModule;
- *   export * from "./types";
- */

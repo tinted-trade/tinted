@@ -21,13 +21,13 @@ import { Refusal, scrub } from "../guard";
 
 const NO_STORE = { "cache-control": "no-store" };
 
-export const NO_KEY =
+const NO_KEY =
   "Privacy Rings needs a Helius API key on the server. Set HELIUS_API_KEY (a free key from dashboard.helius.dev works) and restart. Shielding still works without it; withdrawals and private balances do not.";
 
 const heliusKey = () => process.env.HELIUS_API_KEY?.trim() || null;
 
 /** The Solana RPC: Helius when the key is set, else SOLANA_RPC_URL, else the public mainnet endpoint. */
-export function rpcUrl(): string {
+function rpcUrl(): string {
   const key = heliusKey();
   if (key) return `https://mainnet.helius-rpc.com/?api-key=${key}`;
   return process.env.SOLANA_RPC_URL?.trim() || "https://api.mainnet-beta.solana.com";
@@ -145,7 +145,7 @@ const SPR_RESPONSE_HEADERS = ["content-type", "spr-tee", "retry-after"];
 /** One indexer or prover call, with its body and the enclave headers passed through untouched. */
 export async function relaySpr(path: string[], req: Request): Promise<Response> {
   const name = path.join("/");
-  if (!SPR_PATHS.has(name) && !PROVE_PATH.test(name)) throw new Refusal("Not available here.", 404);
+  if (path.some((p) => p === "." || p === "..") || (!SPR_PATHS.has(name) && !PROVE_PATH.test(name))) throw new Refusal("Not available here.", 404);
   const url = sprUrl(name);
   for (const [key, value] of new URL(req.url).searchParams) if (key !== "api-key") url.searchParams.append(key, value);
   const headers = new Headers();
@@ -230,7 +230,7 @@ type Sponsor = { address: string; key: CryptoKeyPair };
 let sponsorMade: Promise<Sponsor | null> | null = null;
 
 /** The sponsor wallet from TINTED_SPONSOR_KEY (base58 64-byte secret), or null when none is set. */
-export function sponsor(): Promise<Sponsor | null> {
+function sponsor(): Promise<Sponsor | null> {
   if (!sponsorMade) {
     sponsorMade = (async () => {
       const text = process.env.TINTED_SPONSOR_KEY?.trim();
@@ -259,6 +259,8 @@ const SPONSOR_PROGRAMS = new Set<string>([...RING_PROGRAMS, COMPUTE_BUDGET, ASSO
 /**
  * Pays the fee of a ring withdrawal: checks that the sponsor is only the fee payer of a Rings transaction, runs it
  * against the chain to see what it would cost the sponsor, then signs and sends it.
+ * Off unless TINTED_SPONSOR_KEY is set. The check measures the sponsor's SOL only, so the sponsor wallet should hold
+ * a little SOL and nothing else.
  */
 export async function sponsorTransaction(wireText: unknown): Promise<{ signature: string }> {
   const s = await sponsor();

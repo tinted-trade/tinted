@@ -10,7 +10,7 @@ const DB_NAME = "tinted-session";
 const STORE = "keys";
 const SLOT = "desk";
 
-type Record = { address: string; iv: string; ct: string };
+type SessionRecord = { address: string; iv: string; ct: string };
 
 const b64 = (bytes: Uint8Array) => {
   let text = "";
@@ -53,7 +53,7 @@ export async function saveSession(address: string, seed: Uint8Array): Promise<vo
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad(address) }, key, copy as BufferSource));
     await idb("readwrite", (s) => s.put(key, SLOT));
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ address, iv: b64(iv), ct: b64(ct) } satisfies Record));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ address, iv: b64(iv), ct: b64(ct) } satisfies SessionRecord));
   } catch {
     // Without a session copy the next reload asks for one signature. Nothing else changes.
   } finally {
@@ -67,7 +67,7 @@ export async function loadSession(address: string): Promise<Uint8Array | null> {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const rec = JSON.parse(raw) as Record;
+    const rec = JSON.parse(raw) as SessionRecord;
     if (rec.address !== address) return null;
     const key = await idb<CryptoKey | undefined>("readonly", (s) => s.get(SLOT) as IDBRequest<CryptoKey | undefined>);
     if (!key) return null;
@@ -83,7 +83,7 @@ export function hasSession(address: string | null): boolean {
   if (!address || !available()) return false;
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
-    return !!raw && (JSON.parse(raw) as Record).address === address;
+    return !!raw && (JSON.parse(raw) as SessionRecord).address === address;
   } catch {
     return false;
   }

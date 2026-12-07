@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { AssetIcon } from "./AssetIcon";
 
 /**
  * Small building blocks for the terminal. One surface, hairline rules, caps labels,
@@ -66,9 +65,9 @@ export function Seg<T extends string>({
         const active = o.value === value;
         const tone =
           active && o.tone === "up"
-            ? "text-up shadow-[inset_0_-2px_0_var(--nd-up)]"
+            ? "text-up shadow-[inset_0_-2px_0_var(--t-up)]"
             : active && o.tone === "down"
-              ? "text-down shadow-[inset_0_-2px_0_var(--nd-down)]"
+              ? "text-down shadow-[inset_0_-2px_0_var(--t-down)]"
               : active
                 ? "bg-panel2 text-text"
                 : "text-muted hover:text-text";
@@ -201,11 +200,6 @@ export function Btn({
       {children}
     </button>
   );
-}
-
-/** Kept for older callers: the local market icon by symbol (see AssetIcon). `uri` is ignored. */
-export function TokenLogo({ symbol, size = 18 }: { uri?: string | null; symbol: string; size?: number }) {
-  return <AssetIcon symbol={symbol} size={size} />;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {

@@ -139,10 +139,11 @@ export function useMarketFeeds() {
     const ac = new AbortController();
     // Positions cannot be read without the market list, so a failed load (rate limit, network) is retried.
     let tries = 0;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     const load = () =>
       loadMarkets().catch((e) => {
         console.warn("markets", e);
-        if (!ac.signal.aborted && ++tries < 6) setTimeout(load, 1500 * tries);
+        if (!ac.signal.aborted && ++tries < 6) retry = setTimeout(load, 1500 * tries);
       });
     load();
     consume(
@@ -157,7 +158,10 @@ export function useMarketFeeds() {
       ac.signal,
       (live) => useMarkets.getState().setConnected(live),
     );
-    return () => ac.abort();
+    return () => {
+      ac.abort();
+      clearTimeout(retry);
+    };
   }, []);
 }
 
@@ -171,6 +175,8 @@ export function useSymbolFeeds(symbol: string) {
       .api.trades()
       .getMarketFills(symbol)
       .then((res) => {
+        // A slow answer for the market just left must not land in the new market's tape.
+        if (ac.signal.aborted) return;
         const rows = (res as unknown as { data: RawFill[] }).data ?? [];
         st.pushTrades(rows.map(toTape));
       })

@@ -42,7 +42,9 @@ function readVar(name: string): string | null {
 }
 
 async function main() {
-  const signer = SEND ? Keypair.fromSecretKey(bs58.decode(readVar("TINTED_TREASURY_SECRET") ?? "")) : null;
+  const secret = SEND ? readVar("TINTED_TREASURY_SECRET") : null;
+  if (SEND && !secret) throw new Error(`TINTED_TREASURY_SECRET not found in ${ENV_PATH}`);
+  const signer = secret ? Keypair.fromSecretKey(bs58.decode(secret)) : null;
   const ownerText = opt("authority") ?? signer?.publicKey.toBase58() ?? readVar("TINTED_TREASURY_ADDRESS");
   if (!ownerText) throw new Error(`No --authority and no TINTED_TREASURY_ADDRESS in ${ENV_PATH}`);
   const owner = new PublicKey(ownerText);

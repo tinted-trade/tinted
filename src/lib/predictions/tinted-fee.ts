@@ -41,6 +41,8 @@ interface PlacedOrder {
   placedAt: number;
   /** Jupiter's own estimate, used only for instant (atomic) orders whose fill never shows in history. */
   estimateMicro: string | null;
+  /** Contracts Jupiter quoted for that estimate, so the fee can still be spread over the contracts it bought. */
+  estimateContracts?: number;
 }
 
 export interface FeeCharge {
@@ -87,10 +89,11 @@ export function recordOrder(owner: string, build: RawOrderBuild, signature: stri
   const id = build.order.orderPubkey ?? signature;
   const isBuy = build.order.isBuy;
   const estimate = isBuy ? build.order.orderCostUsd : null;
+  const estimateContracts = isBuy ? Number(build.order.contractsDecimal ?? 0) || 0 : 0;
   useTintedFees.setState((s) => ({
     orders: {
       ...s.orders,
-      [id]: { id, owner, orderPubkey: build.order.orderPubkey, signature, positionPubkey: build.order.positionPubkey, isBuy, placedAt: Date.now(), estimateMicro: estimate ?? null },
+      [id]: { id, owner, orderPubkey: build.order.orderPubkey, signature, positionPubkey: build.order.positionPubkey, isBuy, placedAt: Date.now(), estimateMicro: estimate ?? null, estimateContracts },
     },
   }));
 }
@@ -111,11 +114,16 @@ export function tintedFeesFor(positionPubkey: string, charges = useTintedFees.ge
   return { buy, sell, bought };
 }
 
-/** The fee charged on one order (its order account, or its signature for instant orders), in USD. */
-export function tintedFeeForOrder(orderId: string | null | undefined): number {
+/**
+ * The fee charged on one order (its order account, or its signature for instant orders), in USD. With `contracts`,
+ * only the share of it for those contracts, so an order that filled in several parts is not counted once per part.
+ */
+export function tintedFeeForOrder(orderId: string | null | undefined, contracts?: number): number {
   if (!orderId) return 0;
   const c = useTintedFees.getState().charges[orderId];
-  return c ? Number(c.feeMicro) / 1e6 : 0;
+  if (!c) return 0;
+  const fee = Number(c.feeMicro) / 1e6;
+  return contracts != null && c.contracts > 0 ? fee * Math.min(1, contracts / c.contracts) : fee;
 }
 
 /* ---------------------------------------------------------------------------------------------------------- */
@@ -151,6 +159,7 @@ function settle(orders: PlacedOrder[], history: RawHistoryEvent[]): { charges: F
     } else if (!o.orderPubkey && o.estimateMicro && age > INSTANT_FALLBACK_MS) {
       // An instant order landed (Jupiter confirmed it) but its fill is not in history: use Jupiter's own cost.
       basis = micro(o.estimateMicro);
+      contracts = o.estimateContracts ?? 0;
     } else if (failed || age > GIVE_UP_MS) {
       drop.push(o.id);
       continue;
@@ -313,12 +322,20 @@ export function useTintedFeeLoop(connection: () => Connection, owner: string | n
   useEffect(() => {
     if (!FEE_WALLET || !owner) return;
     const tick = () => void processTintedFees(connection(), owner, signer, interactive);
-    const soon = () => setTimeout(tick, 5_000);
+    const pending = new Set<ReturnType<typeof setTimeout>>();
+    const soon = () => {
+      const t = setTimeout(() => {
+        pending.delete(t);
+        tick();
+      }, 5_000);
+      pending.add(t);
+    };
     tick();
     const timer = setInterval(tick, 15_000);
     window.addEventListener("predictions:refresh", soon);
     return () => {
       clearInterval(timer);
+      for (const t of pending) clearTimeout(t);
       window.removeEventListener("predictions:refresh", soon);
     };
   }, [connection, owner, signer, interactive]);

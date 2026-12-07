@@ -12,7 +12,8 @@ let cached: Connection | null = null;
 
 export function getConnection(): Connection {
   if (!cached) {
-    // No websocket: the proxy is HTTP only, confirmations are polled.
+    // The proxy is HTTP only and confirmations are polled. A websocket endpoint is still named so web3.js does not
+    // derive one from the proxy URL.
     cached = new Connection(browserRpcUrl(), {
       commitment: "confirmed",
       disableRetryOnRateLimit: false,

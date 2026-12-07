@@ -8,7 +8,7 @@
  * needs the Rings address to shield into the desk while the desk is still locked.
  */
 import { Keypair } from "@solana/web3.js";
-import { getAddressEncoder, getBase58Decoder, getPublicKeyFromAddress, verifySignature, address as toAddress, type SignatureBytes } from "@solana/kit";
+import { getBase58Decoder, getBase58Encoder, getPublicKeyFromAddress, verifySignature, address as toAddress, type SignatureBytes } from "@solana/kit";
 import { initializePoseidon, ShieldedKeypair, SigningKey, type Bytes32 } from "@heliuslabs/spr";
 
 export type Lock = { kind: "passphrase"; passphrase: string } | { kind: "wallet"; owner: string; signMessage(message: Uint8Array): Promise<Uint8Array> };
@@ -48,10 +48,8 @@ const utf8 = new TextEncoder();
 /**
  * What the main wallet signs to lock and unlock the desk. The key is derived from the signature, so this text must
  * never change: other words would give another key and the stored desk would no longer open. Wallets such as Phantom
- * refuse to sign bare derivation bytes, so it is plain, readable text.
- *
- * Reworded on 2026-12-07, before launch: Tinted wallets locked with the earlier text no longer open and have to be
- * made again (passphrase-locked ones are not affected). The Privacy Cash sign-in text is separate and unchanged.
+ * refuse to sign bare derivation bytes, so it is plain, readable text. `Key: tinted-wallet-2` names this version of
+ * the text; the Privacy Cash sign-in text is separate.
  */
 export const unlockText = (owner: string) =>
   `Tinted\n\nSign to open your Tinted wallet in this browser. This does not send a transaction or move funds.\n\nMain wallet: ${owner}\nKey: tinted-wallet-2`;
@@ -156,6 +154,11 @@ async function keyFor(lock: Lock, salt: Uint8Array, owner: string | null): Promi
 /** What the ciphertext is bound to: the desk's address and how it is locked. */
 const aad = (address: string, lock: string, owner: string | null) => utf8.encode(`tinted/desk/1|${address}|${lock}|${owner ?? ""}`);
 
+/** Zeroes a Keypair's secret key in place. `Keypair.secretKey` returns a fresh copy, so this clears the array it holds. */
+export function wipeKeypair(keypair: Keypair): void {
+  (keypair as unknown as { _keypair?: { secretKey?: Uint8Array } })._keypair?.secretKey?.fill(0);
+}
+
 const opened = (stored: StoredDesk, seed: Uint8Array): Opened => ({ stored, seed, keypair: Keypair.fromSeed(seed) });
 
 /** Encrypts a seed under a lock and stores it. Replaces any desk stored before. */
@@ -202,14 +205,21 @@ export async function openDesk(stored: StoredDesk, lock: Lock): Promise<Opened> 
     throw new VaultError(stored.lock === "wallet" ? "This wallet's signature does not open this desk." : "Wrong passphrase.", "WRONG_KEY");
   }
   const desk = opened(stored, seed);
-  if (desk.keypair.publicKey.toBase58() !== stored.address) throw new VaultError("The stored desk is damaged.", "DAMAGED");
+  if (desk.keypair.publicKey.toBase58() !== stored.address) {
+    seed.fill(0);
+    wipeKeypair(desk.keypair);
+    throw new VaultError("The stored desk is damaged.", "DAMAGED");
+  }
   return desk;
 }
 
 /** A record opened with a seed kept for this browser session (see ./session). Checks that the seed is this desk's. */
 export function openWithSeed(stored: StoredDesk, seed: Uint8Array): Opened {
   const desk = opened(stored, seed);
-  if (desk.keypair.publicKey.toBase58() !== stored.address) throw new VaultError("The saved session does not match this desk.", "DAMAGED");
+  if (desk.keypair.publicKey.toBase58() !== stored.address) {
+    wipeKeypair(desk.keypair);
+    throw new VaultError("The saved session does not match this desk.", "DAMAGED");
+  }
   return desk;
 }
 
@@ -225,47 +235,39 @@ export function importDesk(secret: string, lock: Lock): Promise<Opened> {
   const text = secret.trim();
   let bytes: Uint8Array;
   try {
-    bytes = text.startsWith("[") ? Uint8Array.from(JSON.parse(text) as number[]) : base58Bytes(text);
+    bytes = text.startsWith("[") ? byteArray(JSON.parse(text)) : Uint8Array.from(getBase58Encoder().encode(text));
   } catch {
     throw new VaultError("That is not a Solana secret key.", "BAD_KEY");
   }
-  if (bytes.length !== 64 && bytes.length !== 32) throw new VaultError("That is not a Solana secret key.", "BAD_KEY");
-  const seed = bytes.slice(0, 32);
-  if (bytes.length === 64 && Keypair.fromSeed(seed).publicKey.toBytes().some((b, i) => b !== bytes[32 + i])) {
-    throw new VaultError("That secret key does not match its own public key.", "BAD_KEY");
+  try {
+    if (bytes.length !== 64 && bytes.length !== 32) throw new VaultError("That is not a Solana secret key.", "BAD_KEY");
+    const seed = bytes.slice(0, 32);
+    if (bytes.length === 64) {
+      const keypair = Keypair.fromSeed(seed);
+      const matches = keypair.publicKey.toBytes().every((b, i) => b === bytes[32 + i]);
+      wipeKeypair(keypair);
+      if (!matches) throw new VaultError("That secret key does not match its own public key.", "BAD_KEY");
+    }
+    return seal(seed, lock);
+  } finally {
+    bytes.fill(0);
   }
-  return seal(seed, lock);
+}
+
+/** A JSON byte array, as `solana-keygen` writes it. Anything that is not a list of bytes is refused. */
+function byteArray(value: unknown): Uint8Array {
+  if (!Array.isArray(value) || !value.every((b) => Number.isInteger(b) && b >= 0 && b <= 255)) throw new Error("not a byte array");
+  return Uint8Array.from(value as number[]);
 }
 
 /** The 64-byte secret key in base58, as Phantom and Solflare import it. */
 export function secretText(seed: Uint8Array): string {
-  const full = new Uint8Array(64);
-  full.set(seed, 0);
-  full.set(getAddressEncoder().encode(toAddress(Keypair.fromSeed(seed).publicKey.toBase58())), 32);
+  const keypair = Keypair.fromSeed(seed);
+  const full = keypair.secretKey;
   try {
     return getBase58Decoder().decode(full);
   } finally {
     full.fill(0);
+    wipeKeypair(keypair);
   }
-}
-
-const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-
-function base58Bytes(text: string): Uint8Array {
-  let n = 0n;
-  for (const ch of text) {
-    const i = ALPHABET.indexOf(ch);
-    if (i < 0) throw new Error("not base58");
-    n = n * 58n + BigInt(i);
-  }
-  const out: number[] = [];
-  while (n > 0n) {
-    out.unshift(Number(n % 256n));
-    n /= 256n;
-  }
-  for (const ch of text) {
-    if (ch !== "1") break;
-    out.unshift(0);
-  }
-  return Uint8Array.from(out);
 }

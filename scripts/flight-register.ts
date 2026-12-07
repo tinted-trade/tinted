@@ -177,7 +177,7 @@ async function main() {
   const builderRent = await connection.getMinimumBalanceForRentExemption(builderStateSize());
 
   if (!traderAcc) {
-    // Step 1: Phoenix trader account through the onboarding API (no referral code needed).
+    // The trader account comes from Phoenix's onboarding API (no referral code needed).
     const reg = await phoenix.api.exchange().buildRegisterIxs({ traderAuthority: authority.toBase58(), txFeePayer: authority.toBase58(), maxPositions: MAX_POSITIONS });
     const regIxs = reg.instructions.map(fromApi);
     console.log(`\nStep 1: open the Phoenix trader account (co-signer ${reg.traderOnboarder})`);

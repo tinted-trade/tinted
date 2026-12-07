@@ -16,6 +16,7 @@ const MAX_EVENTS = 20_000;
 const CONCURRENCY = 6;
 const REFRESH_MS = 3 * 60_000;
 const COLD_WAIT_MS = 2_500;
+const MAX_QUERY = 200;
 
 type Doc = {
   event: RawEvent;
@@ -52,10 +53,10 @@ async function get<T>(path: string, params: Record<string, string | number | boo
 }
 
 /** Lowercase, accents removed, punctuation turned into spaces. */
-export function normalize(text: string): string {
+function normalize(text: string): string {
   return text
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9.$%]+/g, " ")
     .trim();
@@ -161,7 +162,8 @@ async function fallback(query: string, limit: number): Promise<RawEvent[]> {
 }
 
 export async function searchEvents(query: string, limit = 40): Promise<Page<RawEvent>> {
-  const n = Math.min(60, Math.max(1, limit));
+  query = query.slice(0, MAX_QUERY);
+  const n = Math.min(60, Math.max(1, Math.floor(limit) || 40));
   const stale = Date.now() - builtAt > REFRESH_MS;
   if (stale) {
     const pending = refresh();
@@ -180,6 +182,3 @@ export async function searchEvents(query: string, limit = 40): Promise<Page<RawE
 export function warmIndex(): void {
   if (Date.now() - builtAt > REFRESH_MS) void refresh();
 }
-
-/** For a health check: how many events the index holds and how old it is. */
-export const indexState = () => ({ events: docs.length, ageMs: builtAt ? Date.now() - builtAt : null });

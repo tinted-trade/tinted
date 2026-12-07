@@ -253,17 +253,17 @@ function Defs({ dir }: { dir: "h" | "v" }) {
   return (
     <defs>
       <linearGradient id={`ff-burn-${dir}`} gradientUnits="userSpaceOnUse" {...g}>
-        <stop offset="0" style={{ stopColor: "var(--nd-text)", stopOpacity: 0.16 }} />
-        <stop offset="0.55" style={{ stopColor: "var(--nd-accent)", stopOpacity: 0.28 }} />
-        <stop offset="1" style={{ stopColor: "var(--nd-accent)", stopOpacity: 0.5 }} />
+        <stop offset="0" style={{ stopColor: "var(--t-text)", stopOpacity: 0.16 }} />
+        <stop offset="0.55" style={{ stopColor: "var(--t-accent)", stopOpacity: 0.28 }} />
+        <stop offset="1" style={{ stopColor: "var(--t-accent)", stopOpacity: 0.5 }} />
       </linearGradient>
       <linearGradient id={`ff-meteora-${dir}`} gradientUnits="userSpaceOnUse" {...g}>
-        <stop offset="0" style={{ stopColor: "var(--nd-text)", stopOpacity: 0.16 }} />
-        <stop offset="1" style={{ stopColor: "var(--nd-text)", stopOpacity: 0.3 }} />
+        <stop offset="0" style={{ stopColor: "var(--t-text)", stopOpacity: 0.16 }} />
+        <stop offset="1" style={{ stopColor: "var(--t-text)", stopOpacity: 0.3 }} />
       </linearGradient>
       <linearGradient id={`ff-team-${dir}`} gradientUnits="userSpaceOnUse" {...g}>
-        <stop offset="0" style={{ stopColor: "var(--nd-text)", stopOpacity: 0.12 }} />
-        <stop offset="1" style={{ stopColor: "var(--nd-text)", stopOpacity: 0.18 }} />
+        <stop offset="0" style={{ stopColor: "var(--t-text)", stopOpacity: 0.12 }} />
+        <stop offset="1" style={{ stopColor: "var(--t-text)", stopOpacity: 0.18 }} />
       </linearGradient>
     </defs>
   );

@@ -44,12 +44,14 @@ Node 24.
 ```bash
 npm install          # also copies the Privacy Cash proving circuit into public/privacy-cash
 npm run dev          # http://localhost:3330
+npm run typecheck
+npm run build && npm start
 ```
 
-Pages: `/` (landing), `/trade` (perps), `/trade/predictions`, `/trade/portfolio`.
+Pages: `/` (landing), `/trade` (perps), `/trade/predictions`, `/trade/portfolio`, `/token` (where fees go).
 
 Without any keys it runs against the public Solana RPC and Jupiter's keyless limit, which is slow.
-For real use, put the variables below in `.env.local`.
+For real use, copy `.env.example` to `.env.local` and fill in the variables below.
 
 Mainnet checks that sign and send nothing:
 
@@ -58,6 +60,14 @@ npm run simulate                                         # Phoenix: activation, 
 node --experimental-strip-types scripts/predictions-simulate.ts --usd 5
 npm run privacy-cash-check                               # Privacy Cash terms, proofs, simulated deposits
 node --experimental-strip-types scripts/rings-anon-check.ts --scan 300
+```
+
+Fee setup, for the operator only. Both simulate unless given `--send`, and read the treasury wallet
+from `~/.config/solana/tinted-wallets.env` (or `--env <file>`):
+
+```bash
+node --experimental-strip-types scripts/flight-register.ts   # register the Phoenix Flight builder
+node --experimental-strip-types scripts/treasury-setup.ts    # create the fee wallet's USDC account
 ```
 
 On localhost, `?devwallet=key` adds a stand-in wallet that never signs a transaction, for clicking
@@ -73,6 +83,8 @@ through the flow without an extension. It does not exist in a production build.
 | `NEXT_PUBLIC_TINTED_PRIVACY` | client | `rings` switches to the Privacy Rings backend; Privacy Cash otherwise |
 | `TINTED_SPONSOR_KEY` | server | Rings only: a wallet that pays a withdrawal's network fee. A secret key: keep it out of git |
 | `TINTED_LOOKUP_TABLE` | server | Rings only: an address lookup table |
+| `NEXT_PUBLIC_TINTED_FLIGHT_BUILDER` | client | Phoenix Flight builder authority (the treasury) for the perps fee. Unset: no perps fee |
+| `NEXT_PUBLIC_TINTED_FEE_WALLET` | client | Wallet that receives the 1% prediction fee. Unset: no prediction fee |
 
 Keys stay on the server: `src/server/guard.ts` strips them from every error and response.
 
@@ -81,8 +93,11 @@ those regions, and the orders are built server-side.
 
 ## Where things are
 
+The code calls the Tinted wallet the "desk" and the user's own wallet "main".
+
 | Path | |
 |---|---|
+| `src/app` | pages; `src/app/api` holds the server relays (RPC, Jupiter, Phoenix candles and markets, privacy) |
 | `src/lib/perps` | Phoenix client, streams, order instructions |
 | `src/lib/predictions`, `src/server/predictions` | Jupiter client, relay and search index |
 | `src/lib/privacy/cash` | Privacy Cash backend (default) |
@@ -90,6 +105,9 @@ those regions, and the orders are built server-side.
 | `src/lib/privacy/vault.ts`, `session.ts` | the Tinted wallet's encrypted key |
 | `src/lib/funds.ts` | add funds and cash out as resumable jobs |
 | `src/components/portfolio` | portfolio |
+| `src/components/landing`, `src/components/token` | the landing page and `/token` |
+| `src/lib/fees.ts`, `src/lib/token.ts` | Tinted's fees and the $TINTED fee split |
+| `src/styles/tokens.css` | colours, type and motion |
 | `src/brand.ts` | name, copy and partner list in one place |
 | `docs/privacy-rings.md` | why Privacy Rings does not unlink the two wallets on mainnet today |
 

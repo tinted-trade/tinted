@@ -120,6 +120,7 @@ export async function buildOrder(o: OrderInput): Promise<TransactionInstruction[
 /** Market-closes a position with a reduce-only order; freed margin returns to the cross balance. */
 export async function buildClose(authority: string, market: MarketMeta, size: number, fraction = 1) {
   const qty = floorTo(Math.abs(size) * fraction, market.sizeStep);
+  if (qty <= 0) throw new Error("This position is too small to close a part of it. Close all of it instead.");
   const ixs = await phoenix().api.orders().placeIsolatedMarketOrder({
     ...(await flightFields()),
     authority,
@@ -171,11 +172,14 @@ export async function buildCancel(
   return [kitToWeb3(ix as unknown as KitInstruction)];
 }
 
+/** Whole USDC atoms, rounded down; the epsilon keeps 0.29 from becoming 289999 through float error. */
+const usdcAtoms = (amountUsdc: number) => BigInt(Math.floor(amountUsdc * 1e6 + 1e-6));
+
 /** Wallet USDC -> Phoenix cross balance (Ember wraps USDC into Phoenix's quote token). */
 export async function buildDeposit(authority: string, amountUsdc: number) {
   const res = await phoenix().ixs.buildDepositIxs({
     authority: authority as never,
-    amount: BigInt(Math.floor(amountUsdc * 1e6)),
+    amount: usdcAtoms(amountUsdc),
   });
   return toIxs(res.instructions);
 }
@@ -184,7 +188,7 @@ export async function buildDeposit(authority: string, amountUsdc: number) {
 export async function buildWithdraw(authority: string, amountUsdc: number) {
   const res = await phoenix().ixs.buildWithdrawIxs({
     authority: authority as never,
-    amount: BigInt(Math.floor(amountUsdc * 1e6)),
+    amount: usdcAtoms(amountUsdc),
   });
   return toIxs(res.instructions);
 }
@@ -216,21 +220,4 @@ export async function activateTrader(connection: Connection, signer: TxSigner): 
     maxPositions: 32,
   });
   return res.signature;
-}
-
-/** Instructions for activation, for the "check" button: simulated, never sent. */
-export async function buildActivation(authority: string) {
-  const built = await phoenix().api.exchange().buildRegisterIxs({
-    traderAuthority: authority,
-    txFeePayer: authority,
-    maxPositions: 32,
-  });
-  return built.instructions.map(
-    (ix) =>
-      new TransactionInstruction({
-        programId: new PublicKey(ix.programId),
-        keys: ix.keys.map((k) => ({ pubkey: new PublicKey(k.pubkey), isSigner: k.isSigner, isWritable: k.isWritable })),
-        data: Buffer.from(ix.data),
-      }),
-  );
 }

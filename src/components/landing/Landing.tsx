@@ -86,7 +86,6 @@ export function Landing() {
           </div>
         </section>
 
-
         <section id="built-with" className="l-partners-wrap" aria-label="Built with">
           <div className="l-wrap">
             <ul className="l-partners">

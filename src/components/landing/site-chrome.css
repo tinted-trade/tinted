@@ -21,7 +21,7 @@
 
 .l-header .l-nav a[aria-current="page"],
 .l-footer .l-footer-nav a[aria-current="page"] {
-  color: var(--nd-text);
+  color: var(--t-text);
 }
 
 .l-header .l-nav a[aria-current="page"]::after {

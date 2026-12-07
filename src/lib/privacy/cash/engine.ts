@@ -14,10 +14,9 @@
  */
 "use client";
 
-import { Keypair, PublicKey, type Connection, type VersionedTransaction } from "@solana/web3.js";
-import bs58 from "bs58";
+import { PublicKey, type Connection, type VersionedTransaction } from "@solana/web3.js";
 import { numberToUnits, unitsToNumber } from "../amount";
-import { desk } from "../engine";
+import { desk, deskKeypair } from "../engine";
 import { PrivacyError } from "../rings";
 import type { PrivacyActionParams, PrivacyActionResult, PrivacyBalances, PrivacyStep } from "../types";
 import * as core from "./core";
@@ -71,18 +70,11 @@ function account(): core.Account {
     throw new PrivacyError(desk.state() === "none" ? "Create the desk wallet first." : "Unlock the desk wallet first.", "DESK_LOCKED");
   }
   if (held?.address === address) return held.account;
-  const secret = desk.exportSecretKey?.();
-  if (!secret) throw new PrivacyError("Unlock the desk wallet first.", "DESK_LOCKED");
-  const bytes = bs58.decode(secret);
-  const keypair = Keypair.fromSecretKey(bytes);
-  try {
-    drop();
-    held = { address, account: core.accountOf(keypair) };
-    return held.account;
-  } finally {
-    bytes.fill(0);
-    keypair.secretKey.fill(0);
-  }
+  const keypair = deskKeypair();
+  if (!keypair || keypair.publicKey.toBase58() !== address) throw new PrivacyError("Unlock the desk wallet first.", "DESK_LOCKED");
+  drop();
+  held = { address, account: core.accountOf(keypair) };
+  return held.account;
 }
 
 const readable = (e: unknown, fallback: string): PrivacyError => {

@@ -5,8 +5,9 @@
  */
 import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const from = path.join(root, "node_modules/privacycash/circuit2");
 const to = path.join(root, "public/privacy-cash");
 

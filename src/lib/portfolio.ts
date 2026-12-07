@@ -255,7 +255,7 @@ export async function loadPredictionOutcomes(owner: string, start = 0) {
     const cost = kind === "sold" ? micro(e.totalCostUsd) : returned - pnl;
     const contracts = Number(kind === "sold" ? e.filledContractsDecimal : e.contractsSettledDecimal) || 0;
     const t = tintedFeesFor(e.positionPubkey);
-    const sellFee = kind === "sold" ? tintedFeeForOrder(e.orderPubkey) || tintedFeeForOrder(e.signature) : 0;
+    const sellFee = kind === "sold" ? tintedFeeForOrder(e.orderPubkey, contracts) || tintedFeeForOrder(e.signature, contracts) : 0;
     const tintedFee = sellFee + (t.bought > 0 ? t.buy * Math.min(1, contracts / t.bought) : 0);
     rows.push({
       id: `${e.id}`,

@@ -15,7 +15,7 @@
  */
 "use client";
 
-import { PublicKey, VersionedTransaction, type Connection } from "@solana/web3.js";
+import { PublicKey, VersionedTransaction, type Connection, type Keypair } from "@solana/web3.js";
 import { address, createKeyPairFromPrivateKeyBytes, getBase58Decoder, getTransactionDecoder, partiallySignTransaction, type Address, type Signature, type Transaction } from "@solana/kit";
 import {
   buildDepositTransaction,
@@ -47,14 +47,13 @@ import {
   settled,
   shieldedAddressFrom,
   SOL,
-  unbase64,
   USDC,
   WIRE_LIMIT,
   wireOf,
   type Client,
   type Terms,
 } from "./rings";
-import { backupText, createDesk, forgetStored, importDesk, openDesk, openWithSeed, parseBackup, readStored, restoreDesk, secretText, shieldedBytes, VaultError, type Lock, type Opened, type StoredDesk } from "./vault";
+import { backupText, createDesk, forgetStored, openDesk, openWithSeed, parseBackup, readStored, restoreDesk, secretText, shieldedBytes, VaultError, wipeKeypair, type Lock, type Opened, type StoredDesk } from "./vault";
 import { clearSession, hasSession, loadSession, saveSession } from "./session";
 import type {
   AnyTransaction,
@@ -188,13 +187,15 @@ if (typeof window !== "undefined") resume();
 
 function wipe(desk: Opened) {
   desk.seed.fill(0);
-  desk.keypair.secretKey.fill(0);
+  wipeKeypair(desk.keypair);
 }
 
 const isVersioned = (tx: AnyTransaction): tx is VersionedTransaction => "version" in tx;
 
 function deskSigner(desk: Opened): DeskSigner {
   const sign = <T extends AnyTransaction>(tx: T): T => {
+    // A signer handed out before the desk locked must not sign with the wiped key.
+    if (opened !== desk) throw new PrivacyError("Unlock the desk wallet first.", "DESK_LOCKED");
     if (isVersioned(tx)) tx.sign([desk.keypair]);
     else tx.partialSign(desk.keypair);
     return tx;
@@ -271,10 +272,6 @@ export const desk: DeskWalletApi = {
   },
 };
 
-/** Imports a secret key as the desk under a passphrase. Not part of the UI contract; here for tools and tests. */
-export const importDeskSecret = (secret: string, passphrase: string) =>
-  guard(async () => (setOpened(await importDesk(secret, { kind: "passphrase", passphrase })), opened!.stored.address));
-
 /** Restores a wallet-locked backup with that wallet. */
 export const importWalletBackup = (backup: string, main: MainWalletSigner) =>
   guard(async () => {
@@ -282,6 +279,9 @@ export const importWalletBackup = (backup: string, main: MainWalletSigner) =>
     setOpened(await restoreDesk(stored, walletLock(main)));
     return stored.address;
   });
+
+/** The unlocked desk's keypair, for the Privacy Cash backend in ./cash. Not exported from the module's index. */
+export const deskKeypair = (): Keypair | null => opened?.keypair ?? null;
 
 function needDesk(): Opened {
   if (!opened) throw new PrivacyError(readStored() ? "Unlock the desk wallet first." : "Create the desk wallet first.", "DESK_LOCKED");
@@ -704,19 +704,5 @@ export const privacy: PrivacyModule = {
   returnToMain,
   status: readiness,
 };
-
-/** Wraps the wallet adapter's signer for code that wants raw wire bytes. */
-export function signWireWithMain(main: MainWalletSigner, wire: Uint8Array): Promise<Uint8Array> {
-  return main.signTransaction(VersionedTransaction.deserialize(wire)).then((tx) => tx.serialize());
-}
-
-/** The desk's signature over raw wire bytes of any version, keeping the signatures already on it. */
-export async function signWireWithDesk(wire: Uint8Array): Promise<Uint8Array> {
-  const d = needDesk();
-  const key = await createKeyPairFromPrivateKeyBytes(d.seed);
-  return wireOf(await partiallySignTransaction([key], getTransactionDecoder().decode(wire)));
-}
-
-export { unbase64 };
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));

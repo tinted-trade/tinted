@@ -117,8 +117,7 @@ program that is not activated on mainnet. The evidence and a script that re-chec
 
 ## Built during the hackathon
 
-Everything. The repository starts with commit `c7779cd` on 2026-12-07 at 10:01 CET; there was no
-earlier code base. Part of the Privacy Rings backend reuses wallet and Rings helper code the author
+Everything. The first commit was made on 2026-12-07 at 10:01 CET; there was no earlier code base. Part of the Privacy Rings backend reuses wallet and Rings helper code the author
 had written before. In order:
 
 - 10:01 to 10:22: Next.js scaffold, privacy and predictions module contracts, the trading terminal on
@@ -129,7 +128,6 @@ had written before. In order:
   page, market strip and Cmd+K palettes
 - 11:25 to 11:53: icons for all 115 Phoenix markets, the one-button money flow with resumable jobs
   and one-click cash out, the portfolio, and the phone layout
-
 - 11:53 to 12:16: phone layout for the terminal, number formatting, unlock message in Tinted's own
   words, final screenshots
 - 12:17 to 12:48: the Film T mark and wordmark, coin logos and a market switcher on the landing, the
@@ -140,6 +138,7 @@ had written before. In order:
   browser copy), markets through a shared server cache, deployment in Frankfurt
 - 13:04: the $TINTED page with the fee flow
 - 13:32 to 14:08: X link, launch graphics, the live price backdrop behind the hero
+- 14:24 to 15:28: share images, favicon, manifest, robots and sitemap, the demo video
 
 The public repository is a clean copy with fresh history, so the times above come from the working
 repository. Work continues until the deadline on 2026-12-08.

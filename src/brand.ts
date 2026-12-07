@@ -23,13 +23,10 @@ export const brand = {
   tagline: "Privacy. Perps. Predictions.",
   description:
     "Trade Solana perps and predictions from a wallet that isn’t linked to yours.",
-  shortTagline: "Trade in private.",
   storagePrefix: "tinted",
   /** User-facing name of the separate trading wallet. */
   walletName: "Tinted wallet",
-  walletExplainer:
-    "A second wallet for trading, kept in this browser and funded privately.",
-  /** Public address of the site. Used for metadata and the share image. Domain not bought yet. */
+  /** Public address of the site. Used for metadata and the share image. */
   url: "https://tinted.trade",
   /** The X account, linked with the X logo in the header and footer. */
   x: { handle: "@tintedtrade", href: "https://x.com/tintedtrade" },

@@ -9,8 +9,6 @@ import { importWalletBackup, privacy } from "@/lib/privacy";
 import { cleanError, toast } from "@/lib/toasts";
 import { Btn, Caps } from "../ui";
 
-export { TINTED_WALLET_NOTE };
-
 const input =
   "h-9 w-full border-b border-line-strong bg-transparent text-[13px] outline-none placeholder:text-smoke focus:border-text";
 
@@ -138,7 +136,7 @@ export function WalletMenu({ onDone }: { onDone?: () => void }) {
     <div className="w-full py-1 sm:w-[300px]">
       <div className="px-4 pb-3 pt-3">
         <Caps>Tinted wallet</Caps>
-        <div className="mt-1 break-all font-[family-name:var(--nd-font-addr)] text-[11px] leading-snug text-text">{desk.address}</div>
+        <div className="mt-1 break-all font-[family-name:var(--t-font-addr)] text-[11px] leading-snug text-text">{desk.address}</div>
       </div>
       <div className="border-t border-line">
         <button

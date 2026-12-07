@@ -30,7 +30,6 @@ const SNAPSHOT: { title: string; closes: string; image: string | null; rows: Row
   ],
 };
 
-
 function fromEvent(e: RawEvent): typeof SNAPSHOT | null {
   const rows: Row[] = [];
   for (const name of SHOWN) {
@@ -118,7 +117,6 @@ export function PredictionCard() {
         </dl>
       </div>
       <div className="ui-foot">
-        <span className="ui-dot" aria-hidden="true" />
         Signs as {brand.walletName} <span className="addr">4Fq9…T7wE</span>
       </div>
     </div>

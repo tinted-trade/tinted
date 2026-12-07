@@ -14,7 +14,9 @@ export const GET = (req: Request) =>
       const connection = new Connection(process.env.SOLANA_RPC_URL?.trim() || "https://api.mainnet-beta.solana.com", "confirmed");
       const value = readTerms(connection);
       kept = { at: Date.now(), value };
-      value.catch(() => (kept = null));
+      value.catch(() => {
+        if (kept?.value === value) kept = null;
+      });
     }
     return kept.value;
   });

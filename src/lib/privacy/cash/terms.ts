@@ -94,7 +94,8 @@ export async function readTerms(connection: Connection | null, relayer = RELAYER
   const rate = num(raw.withdraw_fee_rate);
   const solFlat = num(raw.withdraw_rent_fee) ?? num(raw.rent_fees?.sol);
   const usdcFlat = num(raw.rent_fees?.usdc);
-  if (rate === null || solFlat === null || usdcFlat === null) throw new CashError("Privacy Cash's fee schedule could not be read.", "RELAYER_SHAPE");
+  // A rate of 1 or more would leave nothing to withdraw (and no minimum that clears it), so it counts as unreadable.
+  if (rate === null || rate >= 1 || solFlat === null || usdcFlat === null) throw new CashError("Privacy Cash's fee schedule could not be read.", "RELAYER_SHAPE");
   const [solNotes, usdcNotes, solLimit, usdcLimit] = await Promise.all([
     poolSize("sol", relayer).catch(() => null),
     poolSize("usdc", relayer).catch(() => null),

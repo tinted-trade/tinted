@@ -1,6 +1,8 @@
 {
   "name": "tinted",
   "version": "0.1.0",
+  "description": "A private trading terminal for Solana perps and prediction markets",
+  "repository": "github:tinted-trade/tinted",
   "private": true,
   "type": "module",
   "scripts": {

@@ -11,7 +11,6 @@ import {
   compressTransactionMessageUsingAddressLookupTables,
   createTransactionMessage,
   decompileTransactionMessage,
-  getBase64EncodedWireTransaction,
   getCompiledTransactionMessageDecoder,
   getTransactionDecoder,
   getTransactionEncoder,
@@ -101,8 +100,6 @@ export function base64(bytes: Uint8Array): Base64EncodedWireTransaction {
 export const unbase64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 
 export const wireOf = (tx: Transaction) => new Uint8Array(getTransactionEncoder().encode(tx));
-
-export const base64Of = (tx: Transaction) => getBase64EncodedWireTransaction(tx);
 
 const COMPUTE_BUDGET = address("ComputeBudget111111111111111111111111111111");
 const ASSOCIATED = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");

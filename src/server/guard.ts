@@ -11,7 +11,8 @@ export class Refusal extends Error {
 }
 
 /** Server secrets that must never appear in a response, even when a library echoes a URL. */
-const SECRETS = () => [process.env.HELIUS_API_KEY, process.env.JUPITER_API_KEY].filter((s): s is string => !!s && s.length > 6);
+const SECRETS = () =>
+  [process.env.HELIUS_API_KEY, process.env.JUPITER_API_KEY, process.env.SOLANA_RPC_URL?.trim()].filter((s): s is string => !!s && s.length > 6);
 
 export const scrub = (text: string) => SECRETS().reduce((out, secret) => out.split(secret).join("[key]"), text);
 
@@ -32,6 +33,7 @@ export async function answer<T>(run: () => Promise<T | Response>): Promise<Respo
 const MINUTE = 60_000;
 const windows = new Map<string, { start: number; count: number }>();
 
+/** The client's IP as the host's proxy reports it. Vercel sets x-forwarded-for itself; behind another proxy, make sure it does too. */
 const caller = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
 
 /** Refuses a caller that used `name` more than `max` times in a minute. In memory, per server process. */

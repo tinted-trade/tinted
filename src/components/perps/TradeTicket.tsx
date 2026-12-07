@@ -11,7 +11,7 @@ import { flightRate, flightRoute, noteRouted, useFlight } from "@/lib/perps/flig
 import { fmtRate } from "@/lib/fees";
 import { useMarkets } from "@/lib/perps/market-store";
 import { useTicket } from "@/lib/perps/ticket-store";
-import { refreshTrader, useTrader } from "@/lib/perps/trader";
+import { refreshTrader } from "@/lib/perps/trader";
 import { getConnection } from "@/lib/solana/connection";
 import { explainSimulation, sendInstructions, simulate } from "@/lib/solana/tx";
 import { cleanError, toast } from "@/lib/toasts";
@@ -43,7 +43,6 @@ export function TradeTicket() {
   const t = useTicket();
   const account = useActiveAccount();
   const main = useMainSigner();
-  const trader = useTrader((s) => s.account);
   const meta = useMarkets((s) => s.markets[s.selected]);
   const stat = useMarkets((s) => s.stats[s.selected]);
   const book = useMarkets((s) => s.book);
@@ -86,8 +85,8 @@ export function TradeTicket() {
     return { qty, est, ref, notional, margin, exchangeFee, tintedFee, fee: exchangeFee + tintedFee, feeRate, slippage };
   }, [meta, mark, t.unit, t.type, t.postOnly, sizeNum, limitNum, isBuy, book, leverage, tintedRate]);
 
-  // Margin plus fees, with a little room for the price to move before the order lands.
-  const need = calc && calc.qty > 0 ? calc.margin + calc.fee * 2 + 0.05 : 0;
+  // Margin (which already carries the opening fee), the closing fee, and a little room for the price to move.
+  const need = calc && calc.qty > 0 ? calc.margin + calc.fee + 0.05 : 0;
   const plan = planPerp(need, currentCtx(account.signer, account.address, main));
   const tpNum = Number(t.tp) || 0;
   const slNum = Number(t.sl) || 0;
@@ -375,12 +374,12 @@ export function TradeTicket() {
 
         <div className="flex items-center gap-4 text-[11.5px]">
           <label className="flex cursor-pointer items-center gap-1.5 text-muted max-md:min-h-11 max-md:text-[12.5px]">
-            <input type="checkbox" checked={t.protect} onChange={(e) => t.set({ protect: e.target.checked })} className="accent-[var(--nd-text)]" />
+            <input type="checkbox" checked={t.protect} onChange={(e) => t.set({ protect: e.target.checked })} className="accent-[var(--t-text)]" />
             TP and SL
           </label>
           {t.type === "limit" && (
             <label className="flex cursor-pointer items-center gap-1.5 text-muted max-md:min-h-11 max-md:text-[12.5px]">
-              <input type="checkbox" checked={t.postOnly} onChange={(e) => t.set({ postOnly: e.target.checked })} className="accent-[var(--nd-text)]" />
+              <input type="checkbox" checked={t.postOnly} onChange={(e) => t.set({ postOnly: e.target.checked })} className="accent-[var(--t-text)]" />
               Post only
             </label>
           )}

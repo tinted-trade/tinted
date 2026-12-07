@@ -410,14 +410,16 @@ async function runStep(key: JobStep["key"], main: MainWalletSigner | null, detai
     case "add": {
       if (!main || main.publicKey.toBase58() !== job.main) throw new Error("Connect the wallet you started with to continue.");
       const b = await fresh();
+      // The pool balance is the checkpoint that keeps a continued job from adding twice, so it has to be readable.
+      if (b.shieldedUsdc == null) throw new Error(privacy.desk.state() === "unlocked" ? "The privacy pool could not be read. Try again." : "Unlock your Tinted wallet to continue.");
       let usdc = job.amount;
       let sol = job.solAdd;
-      if (job.marks.addTried && b.shieldedUsdc != null) {
+      if (job.marks.addTried) {
         // Continuing: whatever already reached the pool is not added again.
         if (b.shieldedUsdc >= Number(job.marks.poolUsdc ?? 0) + job.amount - 0.01) usdc = 0;
         if (sol > 0 && (b.shieldedSol ?? 0) >= Number(job.marks.poolSol ?? 0) + sol - 0.0001) sol = 0;
       } else {
-        mark("poolUsdc", b.shieldedUsdc ?? 0);
+        mark("poolUsdc", b.shieldedUsdc);
         mark("poolSol", b.shieldedSol ?? 0);
       }
       if (usdc <= 0 && sol <= 0) return;
@@ -559,8 +561,6 @@ export async function runJob(main: MainWalletSigner | null): Promise<boolean> {
     refreshFunds();
   }
 }
-
-export const jobRunning = () => running;
 
 /* -------------------------------------------------------------------------------------------------------- */
 /* Plans before an order                                                                                     */

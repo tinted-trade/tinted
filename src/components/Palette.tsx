@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** The ⌘K hint, drawn as two small keys. */
+/** One keyboard key, drawn as a small box. */
 export function Kbd({ children }: { children: React.ReactNode }) {
   return (
     <kbd className="num inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-xs border border-line-strong px-1 text-[10px] leading-none text-muted">

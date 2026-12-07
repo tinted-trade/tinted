@@ -1,5 +1,7 @@
 # Privacy Rings: can main and desk be unlinked?
 
+"Main" is the user's own wallet; "desk" is the Tinted wallet, as the code calls it.
+
 Checked 7 Dec 2026 against `@heliuslabs/spr` 0.9.0-alpha and mainnet as it was that day.
 Re-run the evidence any time with `node scripts/rings-anon-check.ts` (read only, signs nothing).
 

@@ -50,7 +50,7 @@ type Bar = {
 /** Reads a token from src/styles/tokens.css as rgb()/rgba() for the canvas. */
 function token(name: string, alpha = 1): string {
   const el = document.createElement("span");
-  el.style.color = `var(--nd-${name})`;
+  el.style.color = `var(--t-${name})`;
   document.body.appendChild(el);
   const rgb = getComputedStyle(el).color;
   el.remove();

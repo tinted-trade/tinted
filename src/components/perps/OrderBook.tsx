@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMarkets } from "@/lib/perps/market-store";
 import { useTicket } from "@/lib/perps/ticket-store";
-import { fmtPct, fmtPrice, fmtTime } from "@/lib/format";
+import { explorerTx, fmtPct, fmtPrice, fmtTime } from "@/lib/format";
 import type { BookLevel } from "@/lib/perps/types";
 import { Tabs } from "../ui";
 
@@ -142,7 +142,7 @@ export function Trades() {
         {tape.map((t) => (
           <a
             key={t.id}
-            href={`https://solscan.io/tx/${t.id.split(":")[0]}`}
+            href={explorerTx(t.id.split(":")[0])}
             target="_blank"
             rel="noreferrer"
             className="grid h-[18px] grid-cols-[1fr_1fr_auto] items-center gap-2 px-3 text-[11px] transition-colors hover:bg-panel2"

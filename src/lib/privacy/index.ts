@@ -11,7 +11,7 @@ export const privacyBackend: PrivacyBackend = process.env.NEXT_PUBLIC_TINTED_PRI
 
 export const privacy: PrivacyModule = privacyBackend === "rings" ? ringsPrivacy : cashPrivacy;
 
-export { desk, importDeskSecret, importWalletBackup, signWireWithDesk, signWireWithMain } from "./engine";
+export { desk, importWalletBackup } from "./engine";
 export { rescanPrivateBalance } from "./cash";
 export { fromUnits, numberToUnits, showUnits, toUnits, unitsToNumber } from "./amount";
 export { PrivacyError } from "./rings";

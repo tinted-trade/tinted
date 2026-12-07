@@ -15,12 +15,24 @@ export function ProtectEditor({ p, onDone }: { p: Position; onDone: () => void }
   const active = useActiveAccount();
   const [tp, setTp] = useState(p.tp ? String(p.tp) : "");
   const [sl, setSl] = useState(p.sl ? String(p.sl) : "");
+  const mark = useMarkets((s) => s.stats[p.symbol]?.markPrice);
+  const long = p.size > 0;
+  const tpNum = Number(tp) || 0;
+  const slNum = Number(sl) || 0;
+  // A trigger on the wrong side of the price would close the position at once.
+  const problem = !mark
+    ? null
+    : tpNum && (long ? tpNum <= mark : tpNum >= mark)
+      ? `Take profit must be ${long ? "above" : "below"} ${mark}.`
+      : slNum && (long ? slNum >= mark : slNum <= mark)
+        ? `Stop loss must be ${long ? "below" : "above"} ${mark}.`
+        : null;
   const save = async () => {
-    if (!m || !active.signer || !active.address) return;
+    if (!m || !active.signer || !active.address || problem) return;
     const r = await withToast(
       `Setting TP and SL on ${p.symbol}`,
       async () => {
-        const ixs = await buildSetProtection(active.address!, m, p.size > 0 ? "buy" : "sell", p.subaccountIndex, Number(tp) || null, Number(sl) || null);
+        const ixs = await buildSetProtection(active.address!, m, long ? "buy" : "sell", p.subaccountIndex, tpNum || null, slNum || null);
         return sendInstructions(getConnection(), active.signer!, ixs);
       },
       { done: "TP and SL set" },
@@ -38,9 +50,10 @@ export function ProtectEditor({ p, onDone }: { p: Position; onDone: () => void }
       <button onClick={onDone} className="h-7 text-[11.5px] text-muted transition-colors hover:text-text">
         Cancel
       </button>
-      <button onClick={save} disabled={!active.signer} className="h-7 rounded-sm bg-text px-3 text-[11.5px] font-medium text-bg disabled:opacity-40">
+      <button onClick={save} disabled={!active.signer || !!problem} className="h-7 rounded-sm bg-text px-3 text-[11.5px] font-medium text-bg disabled:opacity-40">
         Sign
       </button>
+      {problem && <p className="col-span-4 text-[11.5px] text-down">{problem}</p>}
     </div>
   );
 }

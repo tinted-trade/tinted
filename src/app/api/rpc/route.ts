@@ -3,9 +3,9 @@
  * SOLANA_RPC_URL (server env) is used when set, otherwise the public endpoint.
  * Only read, simulate and send methods are forwarded.
  */
-import { NextResponse } from "next/server";
+import { answer, limit, Refusal, scrub } from "@/server/guard";
 
-const UPSTREAM = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
+const UPSTREAM = process.env.SOLANA_RPC_URL?.trim() || "https://api.mainnet-beta.solana.com";
 
 const ALLOWED = new Set([
   "getAccountInfo",
@@ -35,31 +35,30 @@ const ALLOWED = new Set([
 
 type RpcRequest = { method?: unknown };
 
-export async function POST(req: Request) {
-  let body: RpcRequest | RpcRequest[];
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "bad json" }, { status: 400 });
-  }
-  const calls = Array.isArray(body) ? body : [body];
-  if (calls.length === 0 || calls.length > 50) {
-    return NextResponse.json({ error: "bad batch" }, { status: 400 });
-  }
-  for (const c of calls) {
-    if (typeof c?.method !== "string" || !ALLOWED.has(c.method)) {
-      return NextResponse.json({ error: `method not allowed: ${String(c?.method)}` }, { status: 403 });
+export const POST = (req: Request) =>
+  answer(async () => {
+    limit(req, "rpc", 1200);
+    let body: RpcRequest | RpcRequest[];
+    try {
+      body = await req.json();
+    } catch {
+      throw new Refusal("bad json");
     }
-  }
-  const upstream = await fetch(UPSTREAM, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
+    const calls = Array.isArray(body) ? body : [body];
+    if (calls.length === 0 || calls.length > 50) throw new Refusal("bad batch");
+    for (const c of calls) {
+      if (typeof c?.method !== "string" || !ALLOWED.has(c.method)) {
+        throw new Refusal(`method not allowed: ${String(c?.method).slice(0, 64)}`, 403);
+      }
+    }
+    const upstream = await fetch(UPSTREAM, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    return new Response(scrub(await upstream.text()), {
+      status: upstream.status,
+      headers: { "content-type": "application/json", "cache-control": "no-store" },
+    });
   });
-  const text = await upstream.text();
-  return new NextResponse(text, {
-    status: upstream.status,
-    headers: { "content-type": "application/json" },
-  });
-}

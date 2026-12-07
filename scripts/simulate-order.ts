@@ -115,7 +115,7 @@ async function main() {
   console.log(`\nDesk wallet (fresh, memory only): ${deskKey}`);
   const reg = await phoenix.api.exchange().buildRegisterIxs({ traderAuthority: deskKey, txFeePayer: deskKey, maxPositions: 32 });
   console.log(`Phoenix activation: trader PDA ${reg.traderPda}, co-signer ${reg.traderOnboarder}`);
-  await sim("desk: activate Phoenix account", desk.publicKey, reg.instructions.map(fromApi));
+  await sim("desk: activate Phoenix account (fails here: a fresh wallet has no SOL for the fee)", desk.publicKey, reg.instructions.map(fromApi));
   try {
     const order = await phoenix.api.orders().placeIsolatedMarketOrder({
       authority: deskKey, symbol: SYMBOL, side: SIDE, quantity: qty, transferAmount, sizePercent: 100, ...triggers,
@@ -160,7 +160,7 @@ async function main() {
   });
   await sim(`trader: isolated post-only limit ${SIDE} ${qty} ${SYMBOL} @ ${limitPrice}${tag}`, new PublicKey(trader), limit.map(toWeb3));
   const dep = await phoenix.ixs.buildDepositIxs({ authority: trader as never, amount: 1_000_000n });
-  await sim("trader: deposit 1 USDC", new PublicKey(trader), dep.instructions.map((i) => toWeb3(i as KitIx)));
+  await sim("trader: deposit 1 USDC (fails if this trader holds no USDC outside Phoenix)", new PublicKey(trader), dep.instructions.map((i) => toWeb3(i as KitIx)));
   if (v.err) process.exitCode = 1;
 }
 

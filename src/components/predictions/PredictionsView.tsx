@@ -1,24 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useActiveAccount, useMainSigner } from "@/lib/account";
 import { NEEDS_SOL, currentCtx, planPrediction, runPlan, suggestTopUp, useTradingBalance, type FlowStep } from "@/lib/funds";
 import { ensureUnlocked, getStarted, openMoney } from "@/lib/money-ui";
 import { refreshBalances } from "@/lib/balances";
-import { fmtCloseDate, fmtCompact, fmtSignedUsd, fmtSize, fmtUsd, fmtUsdc } from "@/lib/format";
+import { fmtCloseDate, fmtCompact, fmtSize, fmtUsd, fmtUsdc } from "@/lib/format";
 import { cents } from "@/lib/pnl";
 import { predictions } from "@/lib/predictions";
 import { predictionFeeRate } from "@/lib/predictions/tinted-fee";
 import { fmtRate } from "@/lib/fees";
-import type {
-  PredictionEvent,
-  PredictionMarket,
-  PredictionPosition,
-  PredictionQuote,
-  PredictionSide,
-} from "@/lib/predictions/types";
+import type { PredictionEvent, PredictionMarket, PredictionQuote, PredictionSide } from "@/lib/predictions/types";
 import { getConnection } from "@/lib/solana/connection";
-import { cleanError, toast, withToast } from "@/lib/toasts";
+import { cleanError, toast } from "@/lib/toasts";
 import { useMinWidth, usePalette, usePredictionsUi, useSlipSheet } from "@/lib/ui-store";
 import { BottomBar, MobileSheet } from "../MobileSheet";
 import { Kbd } from "../Palette";
@@ -160,7 +154,7 @@ function EventCard({
         : `border-line ${tone === "up" ? "text-up/85 hover:border-up/60" : "text-down/85 hover:border-down/60"}`
     }`;
   return (
-    <article className={`bg-bg px-4 py-3.5 ${selected ? "shadow-[inset_2px_0_0_var(--nd-text)]" : ""}`}>
+    <article className={`bg-bg px-4 py-3.5 ${selected ? "shadow-[inset_2px_0_0_var(--t-text)]" : ""}`}>
       <div className="flex items-start gap-3">
         <AssetIcon symbol={ev.title} src={ev.imageUrl} square size={36} />
         <div className="min-w-0">

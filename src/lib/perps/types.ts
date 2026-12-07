@@ -24,7 +24,7 @@ export interface MarketStat {
   prevDayMarkPrice: number;
   dayVolumeUsd: number;
   openInterest: number;
-  fundingRate: number; // current hourly rate as fraction
+  fundingRate: number; // current hourly rate in percent (0.01 is 0.01%)
   midPrice?: number;
 }
 

@@ -57,7 +57,7 @@ export function AssetIcon({
           {letters}
         </span>
       )}
-      <span className={`pointer-events-none absolute inset-0 ${shape} shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--nd-text)_12%,transparent)]`} />
+      <span className={`pointer-events-none absolute inset-0 ${shape} shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--t-text)_12%,transparent)]`} />
     </span>
   );
 }

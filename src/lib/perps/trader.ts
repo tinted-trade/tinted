@@ -189,15 +189,20 @@ function parse(authority: string, res: any): TraderAccount {
   };
 }
 
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 async function loadFills(authority: string): Promise<Fill[]> {
   try {
-    const res: any = await phoenix().api.trades().getTraderTradesHistory(authority, { limit: 50 });
+    const res = await phoenix().api.trades().getTraderTradesHistory(authority, { limit: 50 });
     const since = routedSince(authority);
-    return (res?.data ?? []).map((f: any, i: number) => {
+    return (res.data ?? []).map((f, i) => {
+      // Phoenix reports this in base units despite the field name.
       const delta = Number(f.baseLotsDelta);
       const ts = Number(f.timestamp);
-      // Phoenix reports its own fee; Tinted's Flight fee on routed fills is added to it.
-      const tinted = tintedPerpFee(Math.abs(delta) * Number(f.price), ts, since);
+      // Phoenix reports its own fee; Tinted's Flight fee on routed fills is added to it. Liquidations and
+      // auto-deleveraging are not orders the terminal sent, so Flight never saw them.
+      const routed = f.tradeType !== "liquidation" && f.tradeType !== "adl";
+      const tinted = routed ? tintedPerpFee(Math.abs(delta) * Number(f.price), ts, since) : 0;
       return {
         key: f.fillId ?? `${f.signature}:${i}`,
         symbol: f.marketSymbol,
@@ -214,7 +219,6 @@ async function loadFills(authority: string): Promise<Fill[]> {
     return [];
   }
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 let fillsFor: string | null = null;
@@ -274,6 +278,8 @@ export function useTraderFeed(authority: string | null) {
       ac.abort();
       clearInterval(poll);
       unsub();
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = null;
     };
   }, [authority]);
 }

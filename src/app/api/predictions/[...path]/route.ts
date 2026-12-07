@@ -4,10 +4,9 @@ import { searchEvents, warmIndex } from "@/server/predictions/search";
 
 export const dynamic = "force-dynamic";
 /**
- * Jupiter refuses prediction buys from US, South Korean and Australian IPs, and it sees this server's IP. On Vercel
- * this pins the function to European regions; elsewhere, host the app outside those countries.
+ * Jupiter refuses prediction buys from US, South Korean and Australian IPs, and it sees this server's IP. vercel.json
+ * pins the functions to Frankfurt; elsewhere, host the app outside those countries.
  */
-export const preferredRegion = ["arn1", "fra1", "cdg1"];
 
 type Context = { params: Promise<{ path: string[] }> };
 

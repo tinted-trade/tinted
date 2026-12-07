@@ -15,7 +15,7 @@ const cache = new Map<string, { at: number; status: number; body: string }>();
 
 export async function relayJupiter(method: "GET" | "POST" | "DELETE", path: string[], req: Request): Promise<Response> {
   const name = path.join("/");
-  if (!RELAY_PATHS[method].some((re) => re.test(name))) throw new Refusal("Not available here.", 404);
+  if (path.some((p) => p === "." || p === "..") || !RELAY_PATHS[method].some((re) => re.test(name))) throw new Refusal("Not available here.", 404);
   const url = new URL(`${JUPITER_PREDICTION_URL}/${name}`);
   for (const [k, v] of new URL(req.url).searchParams) url.searchParams.append(k, v);
 
