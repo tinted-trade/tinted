@@ -1,38 +1,25 @@
 import Link from "next/link";
 import { brand } from "@/brand";
 import { Arrow, SiteFooter, SiteHeader } from "@/components/landing/SiteChrome";
-import { bpsLabel, token, type Buyback } from "@/lib/token";
+import { bpsLabel, token } from "@/lib/token";
+import { BurnedSoFar, BuybackLog } from "./Buybacks";
 import { CopyButton } from "./CopyButton";
 import { FeeFlow } from "./FeeFlow";
+import { Addr } from "./format";
 import { PartnerMark, TokenMark } from "./marks";
 import { SplitBar } from "./SplitBar";
 
 /*
  * /token: where every fee goes. Everything shown comes from src/lib/token.ts, which reads
- * src/data/token.json (the launch) and src/data/token-buybacks.json (the buybacks).
+ * src/data/token.json (the launch) and src/data/token-buybacks.json (the buybacks). The buyback figures
+ * also take the burns read from the chain (Buybacks.tsx).
  * Until the token is launched, addresses and figures say so instead of showing numbers.
  */
 
 const live = token.status === "live";
 const fee = token.tradingFee;
 
-const num = (n: number, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-/** "1.5 SOL, 120.00 USDC": what the buybacks spent, by token. */
-const spentLabel = (sol: number, usdc: number) =>
-  [sol ? `${num(sol, sol < 10 ? 4 : 2)} SOL` : null, usdc ? `${num(usdc, 2)} USDC` : null].filter(Boolean).join(", ");
-
-function Addr({ value, kind }: { value: string | null; kind: "token" | "account" }) {
-  if (!value) return <span className="faint">At launch</span>;
-  return (
-    <a className="tk-addr" href={kind === "token" ? token.explorer.token(value) : token.explorer.account(value)} target="_blank" rel="noopener noreferrer">
-      <span className="addr">{short(value)}</span>
-    </a>
-  );
-}
-
 function SpecCard() {
-  const s = token.stats;
   return (
     <aside className="tk-spec" aria-label={`${token.symbol} at a glance`}>
       <div className="tk-spec-head">
@@ -96,7 +83,7 @@ function SpecCard() {
         </div>
         <div>
           <dt>Burned so far</dt>
-          <dd className="tnum">{s.totalBurned != null ? `${num(s.totalBurned)} ${token.ticker}` : <span className="faint">None yet</span>}</dd>
+          <BurnedSoFar />
         </div>
       </dl>
       <div className="tk-spec-foot">
@@ -145,26 +132,7 @@ const STEPS = [
   },
 ];
 
-function BuybackRow({ b }: { b: Buyback }) {
-  const d = new Date(b.time);
-  return (
-    <li className="tk-log-row">
-      <span className="tnum">
-        {d.toISOString().slice(0, 10)} {d.toISOString().slice(11, 16)}
-      </span>
-      <span className="tnum">{b.spentToken === "SOL" ? spentLabel(b.spent, 0) : spentLabel(0, b.spent)}</span>
-      <span className="tnum">
-        {num(b.burned)} {token.ticker}
-      </span>
-      <a href={token.explorer.tx(b.signature)} target="_blank" rel="noopener noreferrer" className="tk-addr">
-        <span className="addr">{short(b.signature)}</span>
-      </a>
-    </li>
-  );
-}
-
 export function TokenPage() {
-  const s = token.stats;
   return (
     <div className="landing tk">
       <SiteHeader page="token" />
@@ -250,46 +218,7 @@ export function TokenPage() {
             <div className="l-grid l-how-head">
               <h2 className="l-h2">Buybacks</h2>
             </div>
-            <dl className="tk-stats">
-              <div>
-                <dt>Burned so far</dt>
-                <dd className="tnum">{s.totalBurned != null ? `${num(s.totalBurned)} ${token.ticker}` : <span className="faint">None yet</span>}</dd>
-              </div>
-              <div>
-                <dt>Spent</dt>
-                <dd className="tnum">{token.buybacks.length ? spentLabel(s.spentSol, s.spentUsdc) : <span className="faint">None yet</span>}</dd>
-              </div>
-              <div>
-                <dt>Buybacks</dt>
-                <dd className="tnum">{token.buybacks.length ? num(token.buybacks.length) : <span className="faint">None yet</span>}</dd>
-              </div>
-              <div>
-                <dt>Buyback wallet</dt>
-                <dd>
-                  <Addr value={token.treasury} kind="account" />
-                </dd>
-              </div>
-            </dl>
-            <div className="tk-log">
-              <div className="tk-log-row tk-log-head" aria-hidden={token.buybacks.length === 0}>
-                <span>Time (UTC)</span>
-                <span>Spent</span>
-                <span>Bought and burned</span>
-                <span>Transaction</span>
-              </div>
-              {token.buybacks.length ? (
-                <ul className="tk-log-list">
-                  {token.buybacks.map((b) => (
-                    <BuybackRow key={b.signature} b={b} />
-                  ))}
-                </ul>
-              ) : (
-                <div className="tk-log-empty">
-                  <TokenMark size={28} tone="faint" />
-                  <p>{live ? "The first buyback shows here." : `Buybacks show here once ${token.symbol} is live.`}</p>
-                </div>
-              )}
-            </div>
+            <BuybackLog />
           </div>
         </section>
 
@@ -312,7 +241,7 @@ export function TokenPage() {
                   Holder discount <span className="tk-tag">Planned</span>
                 </h3>
                 <p>Hold {token.symbol} in your {brand.walletName}, pay lower fees.</p>
-                <p>Your main wallet won’t count. Checking it would link the two.</p>
+                <p>Only what the {brand.walletName} holds counts, so nothing links it to you.</p>
               </article>
             </div>
           </div>

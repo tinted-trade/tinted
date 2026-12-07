@@ -22,7 +22,7 @@ export function StatusBar() {
   return (
     <footer className="hidden h-7 shrink-0 md:flex items-center gap-5 overflow-hidden whitespace-nowrap border-t border-line px-4 text-[10.5px] text-faint">
       <span className="hidden xl:inline">
-        Signing with {account.mode === "desk" ? "Tinted wallet" : "main wallet"}
+        Signing with {account.mode === "desk" ? "Tinted wallet" : "your wallet"}
         {account.address && <span className="num ml-1.5 text-muted">{shortAddr(account.address)}</span>}
       </span>
       <a

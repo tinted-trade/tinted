@@ -1,8 +1,9 @@
 /**
  * $TINTED in one place. The /token page reads everything from here.
  * Launch state comes from src/data/token.json, which scripts/token/launch.mjs writes when it sends the launch:
- * once that file holds a mint, the page shows the token as trading. Buybacks come from src/data/token-buybacks.json,
- * which scripts/token/buy-and-burn.mjs appends to. Deploy after either changes.
+ * once that file holds a mint, the page shows the token as trading (deploy after it changes). Buybacks come from
+ * src/data/token-buybacks.json, which scripts/token/buy-and-burn.mjs appends to, merged with the burns the page reads
+ * from the chain through /api/token/buybacks, so a new buyback shows without a deploy.
  * Product fee rates come from src/lib/fees.ts (the code that charges them); the token's own fee split is set here.
  * Numbers on the page are never invented: anything null shows as "at launch" or "none yet".
  */
@@ -22,12 +23,28 @@ export type Buyback = {
   spentToken: "SOL" | "USDC";
   /** $TINTED bought and burned, in whole tokens. */
   burned: number;
+  /** Every transaction of the buyback: the buy, and the burn of what it left over if there was one. */
+  signatures?: string[];
 };
+
+/** Totals of a list of buybacks. totalBurned is null while there is none. */
+export type BuybackStats = { totalBurned: number | null; spentSol: number; spentUsdc: number };
+
+export function buybackStats(list: Buyback[]): BuybackStats {
+  const sum = (t: Buyback["spentToken"]) => list.filter((b) => b.spentToken === t).reduce((n, b) => n + b.spent, 0);
+  return { totalBurned: list.length ? list.reduce((n, b) => n + b.burned, 0) : null, spentSol: sum("SOL"), spentUsdc: sum("USDC") };
+}
+
+/** The logged buybacks and the ones read from the chain, each once, newest first. The log wins where both have one. */
+export function mergeBuybacks(logged: Buyback[], chain: Buyback[]): Buyback[] {
+  const known = new Set(logged.flatMap((b) => [b.signature, ...(b.signatures ?? [])]));
+  const fresh = chain.filter((b) => ![b.signature, ...(b.signatures ?? [])].some((s) => known.has(s)));
+  return [...logged, ...fresh].sort((a, b) => b.time - a.time);
+}
 
 type LaunchRecord = { mint: string | null; pool: string | null; treasury: string | null; launchedAt: string | null };
 const record = launch as LaunchRecord;
-const buybacks = (buybackLog as Buyback[]).slice().sort((a, b) => b.time - a.time);
-const sum = (token: Buyback["spentToken"]) => buybacks.filter((b) => b.spentToken === token).reduce((n, b) => n + b.spent, 0);
+const buybacks = mergeBuybacks(buybackLog as Buyback[], []);
 
 export type TokenStatus = "not-launched" | "live";
 
@@ -43,12 +60,8 @@ export const token = {
   /** Treasury (buyback wallet): claims the token fees, receives product fees, buys and burns. Null until launch. */
   treasury: record.treasury,
   launchedAt: record.launchedAt,
-  /** Totals of the buyback log. Null while there is none. */
-  stats: {
-    totalBurned: buybacks.length ? buybacks.reduce((n, b) => n + b.burned, 0) : null,
-    spentSol: sum("SOL"),
-    spentUsdc: sum("USDC"),
-  },
+  /** Totals of the buyback log. totalBurned is null while there is none. */
+  stats: buybackStats(buybacks),
   /** Price and chart live elsewhere: no price feed is read here. */
   market: {
     chart: (mint: string) => `https://dexscreener.com/solana/${mint}`,
@@ -80,7 +93,7 @@ export const token = {
   },
   /** Holder discount on Tinted's fees for $TINTED held in the Tinted wallet. Not built yet. */
   holderDiscount: { planned: true },
-  /** Every buyback, newest first. Empty until the first one. */
+  /** Every logged buyback, newest first. Empty until the first one. The page adds the chain's through useBuybacks. */
   buybacks,
 };
 

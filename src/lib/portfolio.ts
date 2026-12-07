@@ -10,6 +10,7 @@ import { create } from "zustand";
 import { predictionsOwner } from "@/lib/dev-view";
 import { phoenix } from "@/lib/perps/client";
 import { routedSince, tintedPerpFee } from "@/lib/perps/flight";
+import type { Position } from "@/lib/perps/trader";
 import { api as jupiter, predictions } from "@/lib/predictions";
 import type { PredictionPosition } from "@/lib/predictions/types";
 import { tintedFeeForOrder, tintedFeesFor, useTintedFees } from "@/lib/predictions/tinted-fee";
@@ -159,6 +160,15 @@ export async function loadPerpRecords(authority: string, status: "open" | "close
   return { rows: (res.data as unknown as RawRecord[]).map((r) => withTintedFee(toRecord(r), since)), next: res.hasMore ? res.nextCursor : null };
 }
 
+/**
+ * Tinted's Flight fee on the opening of the size an open position still holds, the same way predictions count
+ * the fee on the buys still held. Needs the position's record to know when it was opened; 0 until it loads.
+ */
+export function tintedOpenFee(p: Position, record: PerpRecord | undefined, authority: string | null): number {
+  if (!record) return 0;
+  return tintedPerpFee(Math.abs(p.size) * p.entry, record.openedAt, routedSince(authority));
+}
+
 /** Open position records keyed like trader positions: `${subaccountIndex}:${symbol}`. */
 export function usePerpOpenRecords(authority: string | null, positionsKey: string) {
   const state = usePerpOpen();
@@ -184,7 +194,7 @@ const usePerpOpen = create<{ authority: string | null; byKey: Record<string, Per
 export type Range = "1D" | "1W" | "All";
 export interface PnlPoint {
   t: number;
-  /** Net P&L to date: realized + unrealized + funding - fees. */
+  /** Net P&L to date: realized + unrealized + funding - Phoenix's fees - Tinted's Flight fee. */
   v: number;
 }
 
@@ -205,16 +215,72 @@ export function loadPnlSeries(authority: string, range: Range): Promise<PnlPoint
 
 async function fetchPnlSeries(authority: string, range: Range): Promise<PnlPoint[]> {
   const span = SPAN[range];
-  const rows = await phoenix()
-    .api.traders()
-    .getTraderPnl(authority, { limit: 200, includeLatest: true, ...(span ? { startTime: Date.now() - span } : {}) });
-  return rows
+  const [rows, fees] = await Promise.all([
+    phoenix()
+      .api.traders()
+      .getTraderPnl(authority, { limit: 200, includeLatest: true, ...(span ? { startTime: Date.now() - span } : {}) }),
+    loadTintedPerpFees(authority).catch(() => [] as FeePoint[]),
+  ]);
+  const points = rows
     .map((r) => ({
       t: r.timestamp * 1000,
       v: r.cumulativePnl + r.unrealizedPnl + r.cumulativeFundingPayment - r.cumulativeTakerFee - r.cumulativeMakerFee,
     }))
     .filter((p) => Number.isFinite(p.v))
     .sort((a, b) => a.t - b.t);
+  // Phoenix's series leaves out Tinted's Flight fee (Flight moves it as collateral), so take out what was paid
+  // by each point. Only differences are drawn, so fees before the first point do not matter.
+  let i = 0;
+  let paid = 0;
+  return points.map((p) => {
+    while (i < fees.length && fees[i].t <= p.t) paid += fees[i++].fee;
+    return { t: p.t, v: p.v - paid };
+  });
+}
+
+interface FeePoint {
+  t: number;
+  fee: number;
+}
+
+const feeCache = new Map<string, { at: number; p: Promise<FeePoint[]> }>();
+
+/**
+ * Tinted's Flight fee on each of this wallet's fills since its first routed order, oldest first. Liquidations and
+ * auto-deleveraging never went through Flight. Read from Phoenix's fill history, up to 1,000 fills back.
+ */
+function loadTintedPerpFees(authority: string): Promise<FeePoint[]> {
+  const since = routedSince(authority);
+  if (since == null) return Promise.resolve([]);
+  const hit = feeCache.get(authority);
+  if (hit && Date.now() - hit.at < 20_000) return hit.p;
+  const p = (async () => {
+    const out: FeePoint[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < 10; page++) {
+      const res = await phoenix()
+        .api.trades()
+        .getTraderTradesHistory(authority, { limit: 100, ...(cursor ? { cursor } : {}) });
+      let older = false;
+      for (const f of res.data ?? []) {
+        const raw = Number(f.timestamp);
+        const t = raw < 1e12 ? raw * 1000 : raw;
+        if (t < since) {
+          older = true;
+          continue;
+        }
+        if (f.tradeType === "liquidation" || f.tradeType === "adl") continue;
+        const fee = tintedPerpFee(Math.abs(Number(f.baseLotsDelta)) * Number(f.price), t, since);
+        if (fee > 0) out.push({ t, fee });
+      }
+      if (older || !res.hasMore || !res.nextCursor) break;
+      cursor = res.nextCursor;
+    }
+    return out.sort((a, b) => a.t - b.t);
+  })();
+  feeCache.set(authority, { at: Date.now(), p });
+  p.catch(() => feeCache.delete(authority));
+  return p;
 }
 
 /* ---------------------------------------------------------------------------------------------------- */

@@ -6,7 +6,7 @@ import { useActiveAccount } from "@/lib/account";
 import { fmtDateTime, fmtPrice, fmtSignedUsd, fmtSize, fmtUsd } from "@/lib/format";
 import { useMarkets } from "@/lib/perps/market-store";
 import type { Position } from "@/lib/perps/trader";
-import type { PerpRecord } from "@/lib/portfolio";
+import { tintedOpenFee, type PerpRecord } from "@/lib/portfolio";
 import { cents, fmtAge, fmtLeverage, fmtReturn, perpFigures, predictionFigures, STATUS_LABEL, toneOf } from "@/lib/pnl";
 import type { PredictionPosition } from "@/lib/predictions/types";
 import { closePerp, sellPrediction } from "./actions";
@@ -15,6 +15,8 @@ import { fmtRate } from "@/lib/fees";
 import { AssetIcon, EventImage } from "./icons";
 import { ProtectEditor } from "./ProtectEditor";
 import { Roll } from "./Roll";
+import { ShareButton } from "../share/ShareButton";
+import { perpCard, predictionCard } from "@/lib/share";
 
 /** Columns of the open and closed lists: position, then four figures, then actions. */
 const COLS =
@@ -77,14 +79,14 @@ function Confirm({ q, onYes, onNo, busy }: { q: string; onYes: () => void; onNo:
   );
 }
 
-export function PerpRow({ p, record }: { p: Position; record?: PerpRecord }) {
+export function PerpRow({ p, record, authority = null }: { p: Position; record?: PerpRecord; authority?: string | null }) {
   const m = useMarkets((s) => s.markets[p.symbol]);
   const mark = useMarkets((s) => s.stats[p.symbol]?.markPrice);
   const select = useMarkets((s) => s.select);
   const active = useActiveAccount();
   const [mode, setMode] = useState<null | "confirm" | "protect">(null);
   const [busy, setBusy] = useState(false);
-  const f = perpFigures(p, mark);
+  const f = perpFigures(p, mark, tintedOpenFee(p, record, authority));
   const d = m?.priceDecimals;
   const unit = p.symbol.length <= 6 ? ` ${p.symbol}` : "";
 
@@ -110,7 +112,7 @@ export function PerpRow({ p, record }: { p: Position; record?: PerpRecord }) {
             </div>
             <div className="mt-0.5 text-[11px] text-faint">
               Perp, {p.isolated ? "isolated" : "cross"}
-              {record ? `, opened ${fmtAge(record.openedAt)} ago` : ""}
+              {record ? (fmtAge(record.openedAt) === "now" ? ", opened just now" : `, opened ${fmtAge(record.openedAt)} ago`) : ""}
             </div>
           </div>
         </div>
@@ -138,6 +140,7 @@ export function PerpRow({ p, record }: { p: Position; record?: PerpRecord }) {
             <Confirm q="Close at market?" busy={busy} onNo={() => setMode(null)} onYes={close} />
           ) : (
             <>
+              {(f.onMargin ?? f.onNotional) != null && <ShareButton card={() => perpCard(p, f, d)} className="self-center" />}
               <button className={quiet} disabled={!active.signer} onClick={() => setMode(mode === "protect" ? null : "protect")}>
                 TP / SL
               </button>
@@ -224,6 +227,7 @@ export function PredictionRow({ p }: { p: PredictionPosition }) {
           <Roll value={f.ret} format={ret} className={toneOf(f.pnl)} flash={false} />
         </Cell>
         <div className="flex justify-end gap-4">
+          {f.ret != null && !confirm && <ShareButton card={() => predictionCard(p, f)} className="self-center" />}
           {!canAct ? (
             <span className="text-[12px] text-faint">{STATUS_LABEL[f.status]}</span>
           ) : confirm ? (

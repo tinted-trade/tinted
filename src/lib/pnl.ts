@@ -5,10 +5,12 @@
  * Perps
  *   entry value   |size| x entry price: the notional when the position was opened
  *   value now     |size| x mark price: the notional at the current mark
- *   P&L           size x (mark - entry), signed size, before fees and funding (Phoenix's unrealized P&L)
+ *   P&L           size x (mark - entry), signed size (Phoenix's unrealized P&L), less Tinted's Flight fee on the
+ *                 opening of the size still held; before Phoenix's fees and funding
  *   on margin     P&L / margin posted (the return on the cash at risk)
  *   on notional   P&L / entry value (the move of the market itself, in the position's direction)
- *   leverage      value now / (margin + P&L): how many times the position's equity the exposure is
+ *   leverage      value now / (margin + unrealized P&L): how many times the position's equity the exposure is
+ *                 (Phoenix's equity, which the Flight fee already left when it was paid)
  *
  * Predictions
  *   cost          what the contracts cost, as Jupiter reports it (fees not included)
@@ -27,6 +29,8 @@ export interface PerpFigures {
   mark: number;
   entryValue: number;
   value: number;
+  /** Tinted's Flight fee on the size still held, already taken out of `pnl`. */
+  tintedFee: number;
   pnl: number;
   onNotional: number | null;
   onMargin: number | null;
@@ -35,14 +39,16 @@ export interface PerpFigures {
   funding: number;
 }
 
-export function perpFigures(p: Position, mark: number | null | undefined): PerpFigures {
+/** `tintedFee`: Tinted's Flight fee on the size still held (see `tintedOpenFee` in src/lib/portfolio.ts), 0 when none. */
+export function perpFigures(p: Position, mark: number | null | undefined, tintedFee = 0): PerpFigures {
   const m = mark && Number.isFinite(mark) && mark > 0 ? mark : p.entry;
   const size = Math.abs(p.size);
   const entryValue = size * p.entry;
   const value = size * m;
-  const pnl = p.size * (m - p.entry);
+  const unrealized = p.size * (m - p.entry);
+  const pnl = unrealized - tintedFee;
   const margin = p.margin != null && p.margin > 0 ? p.margin : null;
-  const equity = margin != null ? margin + pnl : null;
+  const equity = margin != null ? margin + unrealized : null;
   return {
     long: p.size > 0,
     size,
@@ -50,6 +56,7 @@ export function perpFigures(p: Position, mark: number | null | undefined): PerpF
     mark: m,
     entryValue,
     value,
+    tintedFee,
     pnl,
     onNotional: entryValue > 0 ? pnl / entryValue : null,
     onMargin: margin != null ? pnl / margin : null,

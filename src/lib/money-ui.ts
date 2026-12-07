@@ -107,7 +107,7 @@ export async function copyBackup(address: string | null) {
   try {
     await navigator.clipboard.writeText(text);
     if (address) setBackupHandled(address);
-    const lock = privacy.desk.lockKind?.() === "wallet" ? "a signature from your main wallet" : "your passphrase";
+    const lock = privacy.desk.lockKind?.() === "wallet" ? "a signature from your wallet" : "your passphrase";
     toast({ kind: "ok", title: "Backup copied", body: `Keep it somewhere safe. It opens only with ${lock}.` });
   } catch {
     toast({ kind: "error", title: "Could not copy", body: "Your browser blocked the clipboard." });

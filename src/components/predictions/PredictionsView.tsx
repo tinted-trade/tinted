@@ -236,7 +236,7 @@ function PredictionSlip({ sel, onSide }: { sel: Sel | null; onSide: (s: Predicti
   const yes = sel.side === "yes";
   const price = yes ? sel.market.yesPrice : sel.market.noPrice;
   const contracts = quote ? quote.contracts : price && amt ? amt / price : null;
-  const signer = active.mode === "desk" ? "Tinted wallet" : "Main wallet";
+  const signer = active.mode === "desk" ? "Tinted wallet" : "Your wallet";
   const plan = planPrediction(amt, currentCtx(active.signer, active.address, main));
   const problem =
     active.need === "connect"

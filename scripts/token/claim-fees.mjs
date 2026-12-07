@@ -16,7 +16,7 @@
  *
  * Meteora keeps a fifth of the 3% fee before anything is claimable. What arrives is 2.4% of volume, and the
  * script prints how that divides by the token's terms: 0.5% of volume to $TINTED buybacks, 1.9% to the team.
- * Nothing is paid on from here: buy-and-burn.mjs spends the buyback part.
+ * Nothing is paid on from here: keeper.mjs spends the buyback part and pays the team its part.
  * Sent claims are added to scripts/token/claims.json; every run, dry runs included, to scripts/token/log/claim-fees.json.
  */
 import { join } from "node:path";

@@ -155,12 +155,12 @@ export function AccountBand() {
     <div ref={ref} className="relative flex h-[58px] shrink-0 items-stretch gap-6 border-b border-line px-4">
       {!privateMode ? (
         <div className="flex items-center gap-6">
-          <BalanceBlock value={mainAddr ? fmtUsdc(bal.total) : "-"} label="Main wallet" />
-          <span className="text-[11.5px] text-faint">Trading from your main wallet. Your address shows on every trade.</span>
+          <BalanceBlock value={mainAddr ? fmtUsdc(bal.total) : "-"} label="Your wallet" />
+          <span className="text-[11.5px] text-faint">Trading from your connected wallet. Your address shows on every trade.</span>
         </div>
       ) : onboarding ? (
         <div className="flex min-w-0 items-center gap-7">
-          <div className="display hidden text-[17px] leading-none text-text lg:block">Trade from a separate wallet.</div>
+          <div className="display hidden text-[17px] leading-none text-text lg:block">Trade from a private wallet.</div>
           <div className="hidden sm:block">
             <Steps at={step} />
           </div>
@@ -201,7 +201,7 @@ export function AccountBand() {
           <div className="hidden items-center gap-3 md:flex">
             <span className="my-3 w-px self-stretch bg-line" />
             <div className="flex flex-col justify-center gap-1">
-              <Caps>Main</Caps>
+              <Caps>Your wallet</Caps>
               <span className="num text-[12px] text-muted">{mainAddr ? shortAddr(mainAddr) : "Not connected"}</span>
             </div>
             <Cut on={unlocked} />

@@ -97,7 +97,7 @@ export function AddFunds() {
 
   return (
     <div className="w-full space-y-4 p-4 sm:w-[360px]">
-      <Head title="Add funds" sub="From your main wallet. One approval, then it moves by itself." />
+      <Head title="Add funds" sub="From your wallet. One approval, then it moves by itself." />
       <div>
         <Field
           big
@@ -163,7 +163,7 @@ export function CashOut() {
 
   const amt = Number(amount) || 0;
   const q = quoteCashOut(amt);
-  const problem = !receiver ? "Connect your main wallet" : q.problem;
+  const problem = !receiver ? "Connect your wallet" : q.problem;
 
   const start = async () => {
     if (!receiver) return;
@@ -180,7 +180,7 @@ export function CashOut() {
 
   return (
     <div className="w-full space-y-4 p-4 sm:w-[360px]">
-      <Head title="Cash out" sub={receiver ? `To your main wallet ${shortAddr(receiver)}. It does not sign anything.` : "To your main wallet. It does not sign anything."} />
+      <Head title="Cash out" sub={receiver ? `To your wallet ${shortAddr(receiver)}. No approval needed.` : "To your wallet. No approval needed."} />
       <Field
         big
         label="Amount"
@@ -281,7 +281,7 @@ export function JobView({ job }: { job: Job }) {
                 ? "Stopped. Nothing is lost: continue where it stopped."
                 : fund
                   ? "Keep this tab open. You can close this panel."
-                  : "Your main wallet does not sign. Keep this tab open."
+                  : "No approval needed. Keep this tab open."
         }
       />
       <Progress steps={job.steps} />

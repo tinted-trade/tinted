@@ -77,22 +77,38 @@ All commands run from the project folder.
 
 ## After launch
 
-Claim the token's trading fees to the treasury (from the curve, and after graduation from the locked pool):
+One command collects all revenue and pays it out. Run it whenever you like, for example once a week:
 ```
-node scripts/token/claim-fees.mjs                 dry run: what there is to claim, and the 0.5 / 1.9 split
-node scripts/token/claim-fees.mjs --send          owner only
+node scripts/token/keeper.mjs                 dry run: the plan, every step simulated
+node scripts/token/keeper.mjs --send          owner only
 ```
+In order, it:
 
-Buy back and burn. SOL buys on Meteora, USDC is routed by Jupiter. The buy and the burn share one transaction:
-```
-node scripts/token/buy-and-burn.mjs --sol 1               dry run
-node scripts/token/buy-and-burn.mjs --usdc 100            dry run, product fees in USDC
-node scripts/token/buy-and-burn.mjs --sol 1 --send        owner only
-```
+1. claims the token's trading fees to the treasury (from the curve, and after graduation from the locked pool)
+2. withdraws the Phoenix Flight builder fees from the treasury's Phoenix account to its USDC account
+3. buys back and burns $TINTED with 5/24 of the claimed fees (0.5% of volume), in SOL
+4. buys back and burns $TINTED with all USDC in the treasury: the 1% prediction fee and the builder fees
+5. pays the team 19/24 of the claimed fees (1.9% of volume), in SOL, to the wallet in `TINTED_TEAM_ADDRESS`
+   (`--team <address>` pays another wallet)
+
+Anything worth less than $20 waits for a later run (`--min-usd` changes that). Keep about 0.02 SOL in the treasury for
+network fees; the keeper always leaves 0.01 SOL there.
+
+It never pays twice. `scripts/token/payouts.json` records every buyback and team payment, and the keeper only pays
+what the claims owe beyond that. With `--send` it goes step by step and stops at the first failure. Run the same
+command again to carry on: done steps are not repeated, and a payment that was on its way when it stopped is
+checked on the chain first. If it ever asks for `--clear-pending`, follow what it prints.
+
 Each buyback is added to `src/data/token-buybacks.json`. Deploy afterwards and it shows in the log on `/token`.
 
-Of each claim, 5/24 is the buyback share (0.5% of volume) and 19/24 the team's (1.9%). The team's share is not paid
-out by these scripts.
+The steps also run on their own, with the same dry run and `--send`:
+```
+node scripts/token/claim-fees.mjs                 trading fees to the treasury
+node scripts/token/flight-fees.mjs                Flight builder fees to the treasury's USDC
+node scripts/token/buy-and-burn.mjs --sol 1       a buyback; --usdc 100 spends USDC
+```
+A buyback made this way is not in `payouts.json`, so the keeper would spend that share again. After launch, use the
+keeper.
 
 ## Files
 
@@ -101,10 +117,14 @@ out by these scripts.
 | `scripts/token/launch.mjs` | config, mint, pool, dev buy and burn |
 | `scripts/token/claim-fees.mjs` | trading fees to the treasury |
 | `scripts/token/buy-and-burn.mjs` | buybacks |
+| `scripts/token/flight-fees.mjs` | Flight builder fees to the treasury's USDC |
+| `scripts/token/keeper.mjs` | all of the above after launch, in one run |
 | `scripts/token/lib.mjs` | shared: wallets file, RPC, sending, logs |
 | `src/data/token.json` | the launch record the site reads |
 | `src/data/token-buybacks.json` | the buyback log the site reads |
 | `scripts/token/claims.json` | every claim sent |
+| `scripts/token/flight-claims.json` | every Flight fee withdrawal sent |
+| `scripts/token/payouts.json` | every buyback and team payment the keeper made |
 | `scripts/token/log/` | every run, dry runs included (not committed) |
 | `public/token/tinted.json`, `tinted.png` | token metadata and image |
 

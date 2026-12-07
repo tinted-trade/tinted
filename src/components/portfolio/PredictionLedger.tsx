@@ -13,6 +13,8 @@ import { predictionFeeRate } from "@/lib/predictions/tinted-fee";
 import { fmtRate } from "@/lib/fees";
 import { EventImage } from "./icons";
 import { Roll } from "./Roll";
+import { ShareButton } from "../share/ShareButton";
+import { predictionCard } from "@/lib/share";
 
 const usd = (v: number | null) => fmtUsd(v);
 const signed = (v: number | null) => fmtSignedUsd(v);
@@ -100,7 +102,8 @@ function Row({ p }: { p: PredictionPosition }) {
         <span>{cents(p.avgPrice)}</span>
         <span className="text-faint">now</span>
         <span className="text-text">{cents(p.markPrice)}</span>
-        <span className="ml-auto">
+        <span className="ml-auto flex items-center gap-2.5">
+          {f.ret != null && !confirm && <ShareButton compact card={() => predictionCard(p, f)} />}
           {!canAct ? (
             <span className="text-faint">{STATUS_LABEL[f.status]}</span>
           ) : confirm ? (

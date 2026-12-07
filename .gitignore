@@ -19,3 +19,5 @@ next-env.d.ts
 
 # $TINTED script runs (dry runs included), kept on this machine
 /scripts/token/log/
+/scripts/token/payouts.json
+/scripts/token/flight-claims.json

@@ -107,6 +107,18 @@ function fromBase58(text) {
   }
   return Uint8Array.from(bytes);
 }
+/** Base58 text of bytes: a transaction's signature, known once it is signed and before it is sent. */
+export function toBase58(bytes) {
+  let n = 0n;
+  for (const b of bytes) n = (n << 8n) + BigInt(b);
+  let text = "";
+  for (; n > 0n; n /= 58n) text = B58[Number(n % 58n)] + text;
+  for (const b of bytes) {
+    if (b !== 0) break;
+    text = `1${text}`;
+  }
+  return text;
+}
 
 /** The public address of TINTED_<name>, or null. */
 export function addressOf(name, PublicKey) {

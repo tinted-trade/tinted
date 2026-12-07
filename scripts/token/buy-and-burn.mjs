@@ -25,7 +25,7 @@
  */
 import {
   BUYBACK_LOG, LAUNCH_RECORD, SOL_MINT, TOKEN, USDC_MINT, addressOf, clean, connect, envPathLabel, flag, logRun, modules,
-  option, readJson, readVar, reporter, sendAndConfirm, signerOf, simulate, solText, stop, tokenText, writeJson,
+  option, readJson, readVar, reporter, sendAndConfirm, signerOf, simulate, solText, stop, toBase58, tokenText, writeJson,
 } from "./lib.mjs";
 
 const tools = modules();
@@ -173,8 +173,17 @@ try {
   }
 
   const supplyBefore = BigInt((await connection.getTokenSupply(mint)).value.amount);
+  // Its signature is logged even if the run stops while waiting for it, so keeper.mjs can ask the chain whether it landed.
+  first.tx.sign([buyerKey]);
+  Object.assign(run, { buySignature: toBase58(first.tx.signatures[0]), buyValidUntil: first.lastValidBlockHeight });
   const buySignature = await sendAndConfirm(connection, first, [buyerKey]);
   report.note(`bought and burned: ${buySignature}`);
+  // Logged at once, before anything else can fail, so a buyback that spent the money is never missing from the log
+  // (keeper.mjs reads it to never spend the same share twice). Completed below once the rest is burned.
+  const log = readJson(BUYBACK_LOG, []);
+  const entry = { signature: buySignature, time: Date.now(), spent: spend, spentToken: spendToken, burned: Number(buy.least) / 10 ** TOKEN.decimals, supplyAfter: Number(supplyBefore - buy.least) / 10 ** TOKEN.decimals, signatures: [buySignature] };
+  log.push(entry);
+  writeJson(BUYBACK_LOG, log);
   // Whatever the price left over, burned at once, and the emptied account closed.
   const held = async () => {
     const account = await connection.getAccountInfo(holding, "confirmed");
@@ -192,8 +201,7 @@ try {
   report.check((await held()) === null, "the wallet holds none of the token", "some is left; run again to burn it");
   console.log(`\nBurned ${tokenText(burned)} ${symbol} for ${spend} ${spendToken}. Supply is now ${tokenText(supplyAfter)}.`);
 
-  const log = readJson(BUYBACK_LOG, []);
-  log.push({ signature: buySignature, time: Date.now(), spent: spend, spentToken: spendToken, burned: Number(burned) / 10 ** TOKEN.decimals, supplyAfter: Number(supplyAfter) / 10 ** TOKEN.decimals, signatures: [buySignature, ...(restSignature ? [restSignature] : [])] });
+  Object.assign(entry, { burned: Number(burned) / 10 ** TOKEN.decimals, supplyAfter: Number(supplyAfter) / 10 ** TOKEN.decimals, signatures: [buySignature, ...(restSignature ? [restSignature] : [])] });
   writeJson(BUYBACK_LOG, log);
   const total = log.reduce((sum, b) => sum + b.burned, 0);
   console.log(`Burned by buybacks so far: ${total.toLocaleString("en-US")} ${symbol} in ${log.length} run${log.length === 1 ? "" : "s"}.`);

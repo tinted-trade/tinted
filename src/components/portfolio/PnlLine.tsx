@@ -12,7 +12,7 @@ const PAD = 6;
 
 /**
  * Phoenix's own record of this account's net P&L over time: realized and unrealized, after Phoenix's fees and
- * funding. Tinted's Flight fee is collected as a collateral transfer, so it is not in this series.
+ * funding, less Tinted's Flight fee on the fills it routed (loadPnlSeries takes it out).
  * Drawn only when Phoenix has points for it; nothing is filled in.
  */
 export function PnlLine({ authority, onDay }: { authority: string | null; onDay?: (change: number | null) => void }) {

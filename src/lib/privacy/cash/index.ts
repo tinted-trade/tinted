@@ -15,12 +15,12 @@ import { quoteWithdrawal, readTerms, type Terms } from "./terms";
 const engine = () => import("./engine");
 
 const HIDES = [
-  "No transaction on chain connects your main wallet to the desk wallet. Withdrawals from the pool are signed and paid by the Privacy Cash relayer and carry a zero-knowledge proof in place of the depositor.",
+  "No transaction on chain connects your wallet to the desk wallet. Withdrawals from the pool are signed and paid by the Privacy Cash relayer and carry a zero-knowledge proof in place of the depositor.",
   "Your private balance exists on chain only as encrypted notes that the desk's key alone can open.",
 ];
 
 const REVEALS = [
-  "Deposits are public: anyone can see that your main wallet put an amount into the pool, and when.",
+  "Deposits are public: anyone can see that your wallet put an amount into the pool, and when.",
   "Withdrawals are public too: anyone can see the desk wallet take an amount out, and when. Matching amounts and close timing are how people pair them up.",
   "The Privacy Cash relayer checks every depositing wallet, and it answers the requests your device makes to find and spend its notes. From those it could link your deposits to your withdrawals. It cannot move your funds.",
   "Everything the desk wallet does after a withdrawal is public, like any wallet.",
@@ -30,8 +30,8 @@ const ADVICE = [
   "Leave funds in the pool for a while. The longer they sit while others deposit and withdraw, the more deposits each withdrawal could have come from.",
   "Use round amounts such as 10, 50 or 100 USDC, and take out a different amount than you put in.",
   "Withdraw in parts at different times rather than all at once right after a deposit.",
-  "Return to your main wallet in two steps: move desk USDC into the private balance first, and withdraw to your wallet later.",
-  "Never send funds straight between your main wallet and the desk wallet.",
+  "Return to your wallet in two steps: move desk USDC into the private balance first, and withdraw to your wallet later.",
+  "Never send funds straight between your wallet and the desk wallet.",
 ];
 
 /* ------------------------------------------------------------------------------------------------------------ */

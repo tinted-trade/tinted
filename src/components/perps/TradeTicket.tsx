@@ -245,7 +245,7 @@ export function TradeTicket() {
           )}
           {t.protect && tpNum > 0 && <Row leader k="Take profit" v={fmtPrice(tpNum, meta.priceDecimals)} tone="up" />}
           {t.protect && slNum > 0 && <Row leader k="Stop loss" v={fmtPrice(slNum, meta.priceDecimals)} tone="down" />}
-          <Row leader k="From" v={account.mode === "desk" ? "Tinted wallet" : "Main wallet"} tone={account.mode === "desk" ? "accent" : undefined} />
+          <Row leader k="From" v={account.mode === "desk" ? "Tinted wallet" : "Your wallet"} tone={account.mode === "desk" ? "accent" : undefined} />
         </div>
         {(steps || plan.steps.length > 0) && (
           <div className="mt-4">

@@ -6,6 +6,7 @@ import { useActiveAccount } from "@/lib/account";
 import { explorerTx, fmtDateTime, fmtPrice, fmtSignedUsd, fmtSize, fmtUsd } from "@/lib/format";
 import { buildCancel } from "@/lib/perps/actions";
 import { fmtLeverage, fmtReturn, perpFigures, toneOf } from "@/lib/pnl";
+import { tintedOpenFee, usePerpOpenRecords } from "@/lib/portfolio";
 import { useMarkets } from "@/lib/perps/market-store";
 import { refreshTrader, useTrader, type OpenOrder, type Position } from "@/lib/perps/trader";
 import { getConnection } from "@/lib/solana/connection";
@@ -85,6 +86,9 @@ function Positions() {
   const stats = useMarkets((s) => s.stats);
   const select = useMarkets((s) => s.select);
   const active = useActiveAccount();
+  const exists = useTrader((s) => s.account?.exists);
+  const authority = exists ? active.address : null;
+  const records = usePerpOpenRecords(authority, positions.map((p) => p.key).join(","));
   const [busy, setBusy] = useState<string | null>(null);
   const [mode, setMode] = useState<{ key: string; kind: "protect" | "close" } | null>(null);
 
@@ -101,7 +105,7 @@ function Positions() {
     <ul className="divide-y divide-line">
       {positions.map((p) => {
         const m = markets[p.symbol];
-        const f = perpFigures(p, stats[p.symbol]?.markPrice);
+        const f = perpFigures(p, stats[p.symbol]?.markPrice, tintedOpenFee(p, records[p.key], authority));
         const d = m?.priceDecimals;
         const on = mode?.key === p.key ? mode.kind : null;
         return (

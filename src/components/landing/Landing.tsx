@@ -28,10 +28,12 @@ export function Landing() {
                   </a>
                 )}
                 <h1 className="l-h1">
-                  Trade perps and predictions from a wallet that isn’t linked to <span className="l-tint">yours</span>.
+                  Trade perps and predictions from a <span className="l-tint">private</span> wallet.
                 </h1>
                 <p className="l-lead">
-                  A second wallet for trading, funded privately. Your main wallet never signs a trade.
+                  Funded through a zero-knowledge pool.
+                  <br />
+                  Nothing on chain links it to you.
                 </p>
                 <div className="l-actions">
                   <Link href={brand.terminalPath} className="l-btn">
@@ -55,15 +57,15 @@ export function Landing() {
             <div className="l-grid l-how-head">
               <h2 className="l-h2">How the money moves</h2>
               <p className="l-how-copy">
-                Deposit into a shared pool, withdraw to your {brand.walletName}. The chain can’t tell which deposit paid for it. Your trades
-                stay public, under the new wallet.
+                Deposit into a shared pool, withdraw to your {brand.walletName}. The chain can’t tell which deposit paid for it. Your trades.
+                Not your name.
               </p>
             </div>
             <MoneyFlow />
             <div className="l-grid l-how-foot">
               <p className="l-note">
-                Matching amounts and times can still link the wallets. Use round amounts, wait between deposit and withdrawal, and never
-                send straight from your main wallet.
+                Matching amounts and times can still give you away. Use round amounts, wait between deposit and withdrawal, and never
+                send to your {brand.walletName} directly.
               </p>
             </div>
           </div>

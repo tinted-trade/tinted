@@ -3,10 +3,13 @@ import { brand } from "@/brand";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
+/** Search and share text. Kept here so the landing speaks of one private wallet. */
+const description = "Trade Solana perps and predictions from a private wallet. Nothing on chain links it to you.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
   title: `${brand.name}. ${brand.tagline}`,
-  description: brand.description,
+  description,
   applicationName: brand.name,
   alternates: { canonical: "/" },
   manifest: "/manifest.webmanifest",
@@ -19,7 +22,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: `${brand.name}. ${brand.tagline}`,
-    description: brand.description,
+    description,
     url: "/",
     siteName: brand.name,
     type: "website",
@@ -30,7 +33,7 @@ export const metadata: Metadata = {
     site: brand.x.handle,
     creator: brand.x.handle,
     title: `${brand.name}. ${brand.tagline}`,
-    description: brand.description,
+    description,
     images: [brand.logo.og],
   },
 };

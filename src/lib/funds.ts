@@ -317,7 +317,7 @@ const FUND_LABELS: Record<string, string> = {
 const CASH_LABELS: Record<string, string> = {
   phoenix: "Withdraw from Phoenix",
   pool: "Into the privacy pool",
-  send: "Send to your main wallet",
+  send: "Send to your wallet",
 };
 
 export function newFundJob(p: { desk: string; main: string; amount: number; target: "perps" | "wallet"; returnTo: "order" | null }): Job {
@@ -385,7 +385,7 @@ function plain(steps: PrivacyStep[]): string {
 /** Stand-in for the main wallet where it only receives. It is never asked to sign. */
 const receiver = (address: string): MainWalletSigner => ({
   publicKey: new PublicKey(address),
-  signTransaction: () => Promise.reject(new Error("The main wallet does not sign this.")),
+  signTransaction: () => Promise.reject(new Error("Your wallet does not sign this.")),
 });
 
 function deskSigner(job: Job): TxSigner {
@@ -662,7 +662,7 @@ function fillWallet(need: number, ctx: Ctx, steps: PlanStep[]): string | null {
       const wait = waitProblem(ctx);
       if (wait) return wait;
       // Privacy Cash withdrawals are paid by its relayer; Rings may ask the main wallet to pay the fee.
-      if (privacy.backend === "rings" && !ctx.main) return "Connect your main wallet";
+      if (privacy.backend === "rings" && !ctx.main) return "Connect your wallet";
       steps.push(poolStep(gross, ctx));
       const f = ctx.terms?.fees;
       missing -= f ? gross * (1 - f.withdrawRate) - f.withdrawFlatUsdc : gross;

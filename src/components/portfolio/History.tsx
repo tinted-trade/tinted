@@ -8,6 +8,8 @@ import { fmtReturn, toneOf } from "@/lib/pnl";
 import { Empty } from "../ui";
 import { AssetIcon, EventImage } from "./icons";
 import { GRID, ListHead, Pair } from "./Positions";
+import { ShareButton } from "../share/ShareButton";
+import { perpRecordCard, predictionOutcomeCard } from "@/lib/share";
 
 export type Filter = "all" | "perps" | "predictions";
 
@@ -159,7 +161,10 @@ function PerpClosed({ r }: { r: PerpRecord }) {
             <span className="text-[10.5px] text-faint">on notional</span>
           </span>
         </Fig>
-        <div className="text-[12px] text-muted md:text-right">{REASON[r.closeReason ?? ""] ?? "Closed"}</div>
+        <div className="flex items-center justify-between gap-3 text-[12px] text-muted md:justify-end">
+          <span>{REASON[r.closeReason ?? ""] ?? "Closed"}</span>
+          {entryValue > 0 && <ShareButton card={() => perpRecordCard(r, REASON[r.closeReason ?? ""] ?? "Closed", m?.priceDecimals)} />}
+        </div>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-5 md:ml-[38px] lg:grid-cols-9">
         <Pair k="Size">{fmtSize(r.entrySize, m?.sizeDecimals)}</Pair>
@@ -214,7 +219,10 @@ function PredictionClosed({ r }: { r: PredictionOutcome }) {
         <Fig k="Return">
           <span className={toneOf(r.realizedPnl)}>{fmtReturn(r.cost ? r.realizedPnl / r.cost : null)}</span>
         </Fig>
-        <div className={`text-[12px] md:text-right ${r.kind === "lost" ? "text-down/90" : r.kind === "won" ? "text-up" : "text-muted"}`}>{OUTCOME[r.kind]}</div>
+        <div className="flex items-center justify-between gap-3 text-[12px] md:justify-end">
+          <span className={r.kind === "lost" ? "text-down/90" : r.kind === "won" ? "text-up" : "text-muted"}>{OUTCOME[r.kind]}</span>
+          {!!r.cost && r.contracts > 0 && <ShareButton card={() => predictionOutcomeCard(r)} />}
+        </div>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-x-4 gap-y-2 sm:grid-cols-5 md:ml-[38px] lg:grid-cols-9">
         <Pair k="Contracts">{fmtSize(r.contracts, 2)}</Pair>

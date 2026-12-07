@@ -487,6 +487,7 @@
   line-height: 1.45;
   color: color-mix(in srgb, var(--t-text) 78%, var(--t-bg));
   max-width: 31em;
+  text-wrap: pretty;
 }
 
 .l-small-copy {

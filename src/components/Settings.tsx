@@ -30,7 +30,7 @@ export function Settings({ wallet }: { wallet?: boolean }) {
           <div className="divide-y divide-line">
             {wallet && (
               <div className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="text-[12px]">Main wallet</div>
+                <div className="text-[12px]">Your wallet</div>
                 <WalletButton />
               </div>
             )}
@@ -43,10 +43,10 @@ export function Settings({ wallet }: { wallet?: boolean }) {
             </label>
             <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
               <div className="flex-1">
-                <div className="text-[12px]">Trade from main wallet</div>
+                <div className="text-[12px]">Trade from your own wallet</div>
                 <div className="mt-0.5 text-[11px] text-faint">Skips the privacy pool. Trades show your address.</div>
               </div>
-              <Toggle on={!privateMode} onChange={(v) => setPrivateMode(!v)} label="Trade from main wallet" />
+              <Toggle on={!privateMode} onChange={(v) => setPrivateMode(!v)} label="Trade from your own wallet" />
             </label>
             <a href="/#how" className="block px-4 py-3 text-[12px] text-muted transition-colors hover:text-text">
               How privacy works

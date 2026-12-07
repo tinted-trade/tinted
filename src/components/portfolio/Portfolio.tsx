@@ -11,7 +11,7 @@ import { getStarted, openMoney, useMoneyUi } from "@/lib/money-ui";
 import { useMarkets } from "@/lib/perps/market-store";
 import { useTrader, type Position } from "@/lib/perps/trader";
 import { perpFigures, predictionFigures, fmtReturn, toneOf } from "@/lib/pnl";
-import { usePerpOpenRecords, usePredictionPositions } from "@/lib/portfolio";
+import { tintedOpenFee, usePerpOpenRecords, usePredictionPositions } from "@/lib/portfolio";
 import type { PredictionPosition } from "@/lib/predictions/types";
 import { Btn, Caps, Empty, Seg, Tabs } from "../ui";
 import { History, type Filter } from "./History";
@@ -31,16 +31,20 @@ export function usePortfolio() {
   const traderLoading = useTrader((s) => s.loading);
   const stats = useMarkets((s) => s.stats);
   const predictions = usePredictionPositions(active.address);
+  const authority = account?.exists ? active.address : null;
+  const records = usePerpOpenRecords(authority, (account?.positions ?? NO_POSITIONS).map((p) => p.key).join(","));
   // In the development view the pool and wallet figures belong to this browser, so read the viewed wallet itself.
   const viewed = useWalletBalances(dev ? active.address : null, 30_000);
 
   return useMemo(() => {
     const positions = account?.positions ?? NO_POSITIONS;
-    const perps = positions.map((p) => ({ p, f: perpFigures(p, stats[p.symbol]?.markPrice) }));
+    const perps = positions.map((p) => ({ p, f: perpFigures(p, stats[p.symbol]?.markPrice, tintedOpenFee(p, records[p.key], authority)) }));
     const preds = (predictions ?? []).map((p) => ({ p, f: predictionFigures(p) }));
 
     const perpPnl = perps.reduce((s, x) => s + x.f.pnl, 0);
-    const phoenix = account?.exists ? account.equity - account.unrealizedPnl + perpPnl : 0;
+    // Phoenix's equity already left the Flight fee when it was paid, so the value adds back the unrealized P&L alone.
+    const unrealized = perps.reduce((s, x) => s + x.f.pnl + x.f.tintedFee, 0);
+    const phoenix = account?.exists ? account.equity - account.unrealizedPnl + unrealized : 0;
     const wallet = dev ? viewed.usdc ?? 0 : (privateMode ? (b.shieldedUsdc ?? 0) + (b.deskUsdc ?? 0) : b.mainUsdc ?? 0);
     const predValue = preds.reduce((s, x) => s + (x.f.value ?? 0), 0);
     const predPnl = preds.reduce((s, x) => s + (x.f.pnl ?? 0), 0);
@@ -51,6 +55,8 @@ export function usePortfolio() {
       active,
       dev,
       account,
+      authority,
+      records,
       perps,
       preds,
       wallet,
@@ -61,7 +67,7 @@ export function usePortfolio() {
       openReturn: basis > 0 ? openPnl / basis : null,
       ready: !traderLoading && predictions !== null,
     };
-  }, [active, dev, privateMode, b, account, traderLoading, stats, predictions, viewed.usdc]);
+  }, [active, dev, privateMode, b, account, traderLoading, stats, predictions, viewed.usdc, authority, records]);
 }
 
 type Tab = "open" | "closed";
@@ -71,9 +77,7 @@ export function Portfolio() {
   const [tab, setTab] = useState<Tab>("open");
   const [filter, setFilter] = useState<Filter>("all");
   const [day, setDay] = useState<number | null>(null);
-  const { active, dev } = pf;
-  const authority = pf.account?.exists ? active.address : null;
-  const records = usePerpOpenRecords(authority, pf.perps.map((x) => x.p.key).join(","));
+  const { active, dev, authority, records } = pf;
 
   const perps = filter === "predictions" ? [] : pf.perps;
   const preds = filter === "perps" ? [] : pf.preds;
@@ -159,7 +163,7 @@ export function Portfolio() {
               <ListHead cols={["Position", "Entry value", "Value now", "P&L", "Return"]} />
               <ul>
                 {perps.map(({ p }) => (
-                  <PerpRow key={p.key} p={p} record={records[p.key]} />
+                  <PerpRow key={p.key} p={p} record={records[p.key]} authority={authority} />
                 ))}
                 {preds.map(({ p }) => (
                   <PredictionRow key={p.id} p={p as PredictionPosition} />
@@ -238,8 +242,8 @@ function Notes({ perps, predictions }: { perps: boolean; predictions: boolean })
     <div className="mt-6 grid gap-1.5 text-[11px] leading-relaxed text-faint md:max-w-[760px]">
       {perps && (
         <p>
-          Perps: entry value is size times entry price, value now is size times the mark. P&amp;L is before fees and funding. Return on margin is P&amp;L over the
-          USDC posted for the position; on notional, over its entry value.
+          Perps: entry value is size times entry price, value now is size times the mark. P&amp;L includes the Tinted fee, before Phoenix fees and funding.
+          Return on margin is P&amp;L over the USDC posted for the position; on notional, over its entry value.
         </p>
       )}
       {predictions && <p>P&amp;L includes the Tinted fee. A winning share pays 1 USDC.</p>}

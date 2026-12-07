@@ -89,7 +89,7 @@ export function WalletButton() {
       </button>
       {open && (
         <div className="absolute right-0 top-9 z-40 w-56 rounded-sm border border-line-strong bg-panel p-1 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.75)]">
-          <div className="caps px-2 py-1.5">Main wallet</div>
+          <div className="caps px-2 py-1.5">Your wallet</div>
           {listed.map((w) =>
             "missing" in w ? (
               <a
