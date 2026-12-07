@@ -1040,3 +1040,21 @@
     border-top: 1px solid var(--t-line);
   }
 }
+
+/* ---------- Copy (contract address) ---------- */
+
+.landing .tk-copy {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--t-line-strong);
+  border-radius: var(--t-radius-xs);
+  background: transparent;
+  color: var(--t-muted);
+  font: inherit;
+  font-size: var(--t-text-xs);
+  cursor: pointer;
+}
+
+.landing .tk-copy:hover {
+  color: var(--t-text);
+}

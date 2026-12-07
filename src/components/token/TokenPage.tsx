@@ -2,13 +2,15 @@ import Link from "next/link";
 import { brand } from "@/brand";
 import { Arrow, SiteFooter, SiteHeader } from "@/components/landing/SiteChrome";
 import { bpsLabel, token, type Buyback } from "@/lib/token";
+import { CopyButton } from "./CopyButton";
 import { FeeFlow } from "./FeeFlow";
 import { PartnerMark, TokenMark } from "./marks";
 import { SplitBar } from "./SplitBar";
 
 /*
- * /token: where every fee goes. Everything shown comes from src/lib/token.ts;
- * until the token is live, addresses and figures say so instead of showing numbers.
+ * /token: where every fee goes. Everything shown comes from src/lib/token.ts, which reads
+ * src/data/token.json (the launch) and src/data/token-buybacks.json (the buybacks).
+ * Until the token is launched, addresses and figures say so instead of showing numbers.
  */
 
 const live = token.status === "live";
@@ -16,6 +18,9 @@ const fee = token.tradingFee;
 
 const num = (n: number, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+/** "1.5 SOL, 120.00 USDC": what the buybacks spent, by token. */
+const spentLabel = (sol: number, usdc: number) =>
+  [sol ? `${num(sol, sol < 10 ? 4 : 2)} SOL` : null, usdc ? `${num(usdc, 2)} USDC` : null].filter(Boolean).join(", ");
 
 function Addr({ value, kind }: { value: string | null; kind: "token" | "account" }) {
   if (!value) return <span className="faint">At launch</span>;
@@ -38,7 +43,7 @@ function SpecCard() {
           <div className="tk-spec-sym">{token.symbol}</div>
           <div className="tk-spec-sub">{brand.name}’s token</div>
         </div>
-        <span className={`tk-status${live ? " is-live" : ""}`}>{live ? "Trading" : "Not launched yet"}</span>
+        {live ? null : <span className="tk-status">Not launched yet</span>}
       </div>
       <dl className="tk-spec-rows">
         <div>
@@ -63,6 +68,7 @@ function SpecCard() {
           <dt>Contract address</dt>
           <dd>
             <Addr value={token.mint} kind="token" />
+            {token.mint ? <CopyButton value={token.mint} label="Copy the contract address" /> : null}
           </dd>
         </div>
         <div>
@@ -73,7 +79,20 @@ function SpecCard() {
         </div>
         <div>
           <dt>Price</dt>
-          <dd className="tnum">{s.priceUsd != null ? `$${s.priceUsd.toPrecision(4)}` : <span className="faint">At launch</span>}</dd>
+          <dd>
+            {token.mint ? (
+              <>
+                <a className="tk-addr" href={token.market.chart(token.mint)} target="_blank" rel="noopener noreferrer">
+                  DexScreener
+                </a>
+                <a className="tk-addr" href={token.market.buy(token.mint)} target="_blank" rel="noopener noreferrer">
+                  Jupiter
+                </a>
+              </>
+            ) : (
+              <span className="faint">At launch</span>
+            )}
+          </dd>
         </div>
         <div>
           <dt>Burned so far</dt>
@@ -133,7 +152,7 @@ function BuybackRow({ b }: { b: Buyback }) {
       <span className="tnum">
         {d.toISOString().slice(0, 10)} {d.toISOString().slice(11, 16)}
       </span>
-      <span className="tnum">{num(b.spentUsdc, 2)} USDC</span>
+      <span className="tnum">{b.spentToken === "SOL" ? spentLabel(b.spent, 0) : spentLabel(0, b.spent)}</span>
       <span className="tnum">
         {num(b.burned)} {token.ticker}
       </span>
@@ -238,7 +257,7 @@ export function TokenPage() {
               </div>
               <div>
                 <dt>Spent</dt>
-                <dd className="tnum">{s.totalSpentUsdc != null ? `${num(s.totalSpentUsdc, 2)} USDC` : <span className="faint">None yet</span>}</dd>
+                <dd className="tnum">{token.buybacks.length ? spentLabel(s.spentSol, s.spentUsdc) : <span className="faint">None yet</span>}</dd>
               </div>
               <div>
                 <dt>Buybacks</dt>
@@ -267,7 +286,7 @@ export function TokenPage() {
               ) : (
                 <div className="tk-log-empty">
                   <TokenMark size={28} tone="faint" />
-                  <p>Buybacks show here once {token.symbol} is live.</p>
+                  <p>{live ? "The first buyback shows here." : `Buybacks show here once ${token.symbol} is live.`}</p>
                 </div>
               )}
             </div>
