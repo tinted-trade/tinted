@@ -15,3 +15,5 @@ next-env.d.ts
 
 # Privacy Cash proving circuit, copied from node_modules after install
 /public/privacy-cash/
+.vercel
+.env*
