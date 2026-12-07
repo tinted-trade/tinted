@@ -1,0 +1,345 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Tinted graphics</title>
+<!--
+  Graphics for @tintedtrade, 1600 x 900. Pick one with ?n=1 ... ?n=11, or ?sheet for the contact sheet.
+  Rendered to PNG by render.mjs. Product shots come from shots.mjs; logos from public/brand (see partners/SOURCES.txt).
+-->
+<link rel="stylesheet" href="graphics.css" />
+
+<body>
+  <!-- 1. Not linked -->
+  <section class="g" id="g1">
+    <div class="glow"></div>
+    <div class="hero-text">
+      <p class="k">Privacy. Perps. Predictions.</p>
+      <h1 class="h xl">Trade perps and predictions from a wallet that isn’t linked to <span class="tint">yours</span>.</h1>
+      <p class="lead">A second wallet for trading, funded privately.</p>
+    </div>
+    <svg class="bigmark" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <mask id="m1">
+          <rect x="4" y="4" width="24" height="6" fill="#fff" />
+          <rect x="12" y="12" width="8" height="4" fill="#fff" opacity="0.6" />
+          <rect x="12" y="18" width="8" height="4" fill="#fff" opacity="0.36" />
+          <rect x="12" y="24" width="8" height="4" fill="#fff" opacity="0.2" />
+        </mask>
+        <linearGradient id="gl1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ebe8e2" />
+          <stop offset="0.38" stop-color="#ebe8e2" />
+          <stop offset="0.46" stop-color="#f6f4f0" />
+          <stop offset="0.54" stop-color="#e2ded7" />
+          <stop offset="1" stop-color="#d6d2ca" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="32" height="32" fill="url(#gl1)" mask="url(#m1)" />
+    </svg>
+  </section>
+
+  <!-- 2. How the money moves -->
+  <section class="g" id="g2">
+    <div class="head">
+      <h1 class="h md">How the money moves.</h1>
+    </div>
+    <div class="flow2">
+      <div class="card wallet" data-n="a">
+        <div class="card-head"><span>Your wallet</span><span class="mono">9mR2…kQ4p</span></div>
+        <div class="card-body">
+          <span class="label">Deposits</span>
+          <span class="big">500.00 <span class="unit">USDC</span></span>
+        </div>
+      </div>
+      <div class="card pool" data-n="p">
+        <div class="card-head"><span class="who"><img class="logo-pc" src="../../public/brand/partners/privacycash-mark.png" alt="" />Privacy Cash pool</span><span class="unit">Many wallets</span></div>
+        <ul>
+          <li>Deposit<b>1,200.00</b></li>
+          <li>Withdrawal<b>742.10</b></li>
+          <li>Deposit<b>500.00</b></li>
+          <li>Withdrawal<b>64.30</b></li>
+          <li>Deposit<b>250.00</b></li>
+          <li>Withdrawal<b>1,180.40</b></li>
+        </ul>
+      </div>
+      <div class="card wallet tinted" data-n="t">
+        <div class="card-head"><span class="who"><span class="dot"></span>Tinted wallet</span><span class="mono">4Fq9…T7wE</span></div>
+        <div class="card-body">
+          <span class="label">Trades</span>
+          <span class="big">Long <span class="unit">SOL-PERP</span></span>
+        </div>
+      </div>
+      <div class="venues">
+        <div class="card venue" data-n="v1"><img src="../../public/brand/partners/phoenix-wordmark-orange.svg" alt="Phoenix" style="height: 26px" /><small>Perps</small></div>
+        <div class="card venue" data-n="v2"><img src="../../public/brand/partners/jupiter-wordmark-white.svg" alt="Jupiter" style="height: 34px" /><small>Predictions</small></div>
+      </div>
+      <svg class="wires"></svg>
+      <div class="cut"><b>//</b>Not linked on chain</div>
+    </div>
+  </section>
+
+  <!-- 3. Never signs -->
+  <section class="g" id="g3">
+    <div class="head">
+      <h1 class="h md">Your main wallet never signs a trade.</h1>
+    </div>
+    <table>
+      <colgroup><col class="c1" /><col class="c2" /><col /></colgroup>
+      <thead>
+        <tr><th>Trade</th><th>Your wallet</th><th class="tw">Tinted wallet</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="trade"><img src="../../public/brand/partners/phoenix-mark.svg" alt="" />Long SOL-PERP <em>5x</em></span></td><td><i class="none"></i></td><td><span class="signed" data-sig></span></td></tr>
+        <tr><td><span class="trade"><img src="../../public/brand/partners/jupiter-mark.svg" alt="" />Buy Yes <em>Fed decision in January</em></span></td><td><i class="none"></i></td><td><span class="signed" data-sig></span></td></tr>
+        <tr><td><span class="trade"><img src="../../public/brand/partners/phoenix-mark.svg" alt="" />Short BTC-PERP <em>3x</em></span></td><td><i class="none"></i></td><td><span class="signed" data-sig></span></td></tr>
+        <tr><td><span class="trade"><img src="../../public/brand/partners/phoenix-mark.svg" alt="" />Take profit <em>SOL-PERP</em></span></td><td><i class="none"></i></td><td><span class="signed" data-sig></span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. Two signatures -->
+  <section class="g" id="g4">
+    <div class="head">
+      <h1 class="h md">One signature to create.<br />One to fund.</h1>
+    </div>
+    <div class="steps">
+      <div class="card step">
+        <div class="step-top"><i>1</i>Connect</div>
+        <div class="wallets"><span>Phantom</span><span>Solflare</span><span>Backpack</span></div>
+        <span class="sig">No signature</span>
+      </div>
+      <div class="card step">
+        <div class="step-top"><i>2</i>Sign once</div>
+        <div class="row"><span style="display: flex; align-items: center; gap: 10px"><span class="dot"></span><b>Tinted wallet</b></span><span class="mono">4Fq9…T7wE</span></div>
+        <div class="row"><span>Kept encrypted in this browser</span></div>
+        <span class="sig on" data-pen>1 signature</span>
+      </div>
+      <div class="card step">
+        <div class="step-top"><i>3</i>Add funds</div>
+        <div class="row"><span>Trading balance</span></div>
+        <div class="bal">500.00 <span class="unit">USDC</span></div>
+        <span class="sig on" data-pen>1 signature</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Perps -->
+  <section class="g" id="g5">
+    <div class="side">
+      <img src="../../public/brand/partners/phoenix-wordmark-orange.svg" alt="Phoenix" style="height: 30px" />
+      <h1 class="h md">Every Phoenix market.</h1>
+      <p class="lead">Market and limit orders. Take profit and stop loss.</p>
+    </div>
+    <div class="frame"><img src="shots/perps.png" alt="" /></div>
+  </section>
+
+  <!-- 6. Predictions -->
+  <section class="g" id="g6">
+    <div class="side">
+      <img src="../../public/brand/partners/jupiter-wordmark-white.svg" alt="Jupiter" style="height: 40px" />
+      <h1 class="h md">Yes or No.<br />A winning share<br />pays $1.</h1>
+      <p class="lead">Politics, crypto, sport and more.</p>
+    </div>
+    <img class="shot" src="shots/prediction-card.png" alt="" />
+  </section>
+
+  <!-- 7. What the chain sees -->
+  <section class="g" id="g7">
+    <div class="head">
+      <h1 class="h md">What the chain sees.</h1>
+    </div>
+    <div class="ledger">
+      <div class="lrow th"><span>Action</span><span>From</span><span>To</span><span class="amt">Amount</span><span class="vis">Public</span></div>
+      <div class="lrow"><span>Deposit</span><span class="mono">9mR2…kQ4p</span><span class="mono">Privacy Cash</span><span class="amt">500.00 USDC</span><span class="vis" data-eye></span></div>
+      <div class="lrow"><span>Withdrawal</span><span class="mono">Privacy Cash</span><span class="mono">4Fq9…T7wE</span><span class="amt">298.95 USDC</span><span class="vis" data-eye></span></div>
+      <div class="lrow"><span>Long SOL-PERP</span><span class="mono">4Fq9…T7wE</span><span class="mono">Phoenix</span><span class="amt">24.20 SOL</span><span class="vis" data-eye></span></div>
+      <div class="lrow"><span>Buy Yes</span><span class="mono">4Fq9…T7wE</span><span class="mono">Jupiter</span><span class="amt">20.00 USDC</span><span class="vis" data-eye></span></div>
+      <div class="gap"><span>Which deposit paid for the withdrawal</span><b>Not on chain</b></div>
+    </div>
+    <p class="note foot">Matching amounts and times can still link the wallets.</p>
+  </section>
+
+  <!-- 8. Where fees go -->
+  <section class="g" id="g8">
+    <div class="head">
+      <h1 class="h md">Every Tinted fee buys $TINTED and burns it.</h1>
+    </div>
+    <div class="fees">
+      <div class="card src s1" data-n="s1">
+        <span class="name"><img src="../../public/brand/partners/phoenix-mark.svg" alt="" />Perps</span>
+        <span class="rate">0.05%<small>per trade</small></span>
+      </div>
+      <div class="card src s2" data-n="s2">
+        <span class="name"><img src="../../public/brand/partners/jupiter-mark.svg" alt="" />Predictions</span>
+        <span class="rate">1%<small>per trade</small></span>
+      </div>
+      <div class="pct" data-n="pct"><b>100%</b>of fees</div>
+      <div class="card buy" data-n="buy">
+        <span class="t">Buys</span>
+        <span class="v">$TINTED</span>
+      </div>
+      <div class="card burn" data-n="burn">
+        <svg data-mark width="56" height="56" style="color: var(--accent)"></svg>
+        <span class="v">Burned</span>
+      </div>
+      <svg class="wires"></svg>
+    </div>
+    <p class="note foot">$TINTED is coming.</p>
+  </section>
+
+  <!-- 9. The 3% token fee -->
+  <section class="g" id="g9">
+    <div class="head">
+      <p class="k">Every $TINTED trade pays 3%</p>
+      <h1 class="h md">The team earns only from token volume.</h1>
+    </div>
+    <div class="bar">
+      <div class="seg burn">0.5%<span><svg data-mark style="color: var(--accent-ink)"></svg>Buyback and burn</span></div>
+      <div class="seg met">0.6%<span><img src="../../public/brand/partners/meteora-mark.svg" alt="" />Meteora</span></div>
+      <div class="seg team">1.9%<span><svg data-mark style="color: var(--muted)"></svg>Team</span></div>
+    </div>
+    <div class="scale"><span style="left: 0">0%</span><span style="left: 33.333%">1%</span><span style="left: 66.667%">2%</span><span style="left: 100%">3%</span></div>
+    <p class="note foot">$TINTED is coming.</p>
+  </section>
+
+  <!-- 10. Built with -->
+  <section class="g" id="g10">
+    <div class="head">
+      <h1 class="h md">Built with.</h1>
+    </div>
+    <div class="grid">
+      <div class="cell"><div class="logo"><img src="../../public/brand/partners/solana-wordmark-white.svg" alt="Solana" style="height: 34px" /></div><p>Built on Solana</p></div>
+      <div class="cell"><div class="logo"><img src="../../public/brand/partners/phoenix-wordmark-orange.svg" alt="Phoenix" style="height: 38px" /></div><p>Perps on Phoenix</p></div>
+      <div class="cell"><div class="logo"><img src="../../public/brand/partners/jupiter-wordmark-white.svg" alt="Jupiter" style="height: 52px" /></div><p>Predictions on Jupiter</p></div>
+      <div class="cell"><div class="logo"><img src="../../public/brand/partners/privacycash-mark.png" alt="" style="height: 60px; border-radius: 50%" /><span>Privacy Cash</span></div><p>Privacy by Privacy Cash</p></div>
+      <div class="cell"><div class="logo"><img src="../../public/brand/partners/helius-wordmark-white.svg" alt="Helius" style="height: 40px" /></div><p>Infrastructure by Helius</p></div>
+      <div class="cell"><div class="logo"><img src="../../public/brand/partners/meteora-mark.svg" alt="" style="height: 52px" /><span>Meteora</span></div><p>$TINTED launches on Meteora</p></div>
+    </div>
+  </section>
+
+  <!-- 11. Submitted -->
+  <section class="g" id="g11">
+    <div class="dots"></div>
+    <div class="side">
+      <h1 class="h huge">Submitted.</h1>
+      <p class="name">Perps and Prediction Markets</p>
+      <p class="host">Hackathons on Solana, December 2026</p>
+      <div class="tags"><span>Perpetuals</span><span>Prediction markets</span><span>Trading terminal</span></div>
+    </div>
+    <img class="shot" src="shots/perps-card.png" alt="" />
+  </section>
+
+  <script>
+    // Order and file names. render.mjs reads this list.
+    window.NAMES = [
+      "not-linked",
+      "how-the-money-moves",
+      "never-signs-a-trade",
+      "two-signatures",
+      "perps",
+      "predictions",
+      "what-the-chain-sees",
+      "where-fees-go",
+      "token-fee",
+      "built-with",
+      "submitted",
+    ];
+
+    const MARK = '<rect x="4" y="4" width="24" height="6" fill="currentColor"/><rect x="12" y="12" width="8" height="4" fill="currentColor" opacity="0.6"/><rect x="12" y="18" width="8" height="4" fill="currentColor" opacity="0.36"/><rect x="12" y="24" width="8" height="4" fill="currentColor" opacity="0.2"/>';
+    const FILM_T = '<svg viewBox="0 -687 759 687" aria-hidden="true"><rect x="26" y="-687" width="708" height="128" fill="currentColor"/><rect x="307" y="-516" width="145" height="143" fill="currentColor" opacity="0.6"/><rect x="307" y="-330" width="145" height="143" fill="currentColor" opacity="0.36"/><rect x="307" y="-144" width="145" height="144" fill="currentColor" opacity="0.2"/></svg>';
+    const CHECK = '<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8.5l5 5L18 2.5" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>';
+    const EYE = '<svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true" style="display:inline-block"><path d="M1.5 8C4.5 3.2 8.4 1 13 1s8.5 2.2 11.5 7c-3 4.8-6.9 7-11.5 7S4.5 12.8 1.5 8z" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="13" cy="8" r="3.2" fill="currentColor"/></svg>';
+    const PEN = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16l1-4L12.5 2.5l3 3L6 15z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>';
+
+    const qs = new URLSearchParams(location.search);
+
+    if (qs.has("sheet")) {
+      document.body.className = "sheet";
+      document.body.innerHTML =
+        '<div class="tiles">' +
+        NAMES.map((name, i) => {
+          const file = `${String(i + 1).padStart(2, "0")}-${name}.png`;
+          return `<figure><img src="out/${file}" alt="" />${file}</figure>`;
+        }).join("") +
+        "</div>";
+      window.ready = Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+    } else {
+      const n = Number(qs.get("n") || 1);
+      const g = document.getElementById(`g${n}`);
+      g.classList.add("on");
+
+      // The sun strip on every frame: header band with the wordmark, then two thinner bands, each a shade darker.
+      g.insertAdjacentHTML(
+        "afterbegin",
+        `<div class="strip"><div class="strip-1"><span class="wordmark" aria-label="Tinted">${FILM_T}<span>inted</span></span><span class="handle">@tintedtrade</span></div><div class="strip-2"></div><div class="strip-3"></div></div>`
+      );
+      g.querySelectorAll("svg[data-mark]").forEach((s) => {
+        s.setAttribute("viewBox", "0 0 32 32");
+        s.innerHTML = MARK;
+      });
+      g.querySelectorAll("[data-sig]").forEach((s) => (s.innerHTML = `<span class="ember">${CHECK}</span>Signed<span class="mono">4Fq9…T7wE</span>`));
+      g.querySelectorAll("[data-eye]").forEach((s) => (s.innerHTML = EYE));
+      g.querySelectorAll("[data-pen]").forEach((s) => s.insertAdjacentHTML("afterbegin", PEN));
+
+      window.ready = (async () => {
+        await document.fonts.ready;
+        await Promise.all([...g.querySelectorAll("img")].map((im) => im.decode().catch(() => console.error("image failed: " + im.src))));
+        if (n === 2) wires2(g);
+        if (n === 8) wires8(g);
+      })();
+    }
+
+    function box(el, origin) {
+      const r = el.getBoundingClientRect();
+      const o = origin.getBoundingClientRect();
+      return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, cx: (r.left + r.right) / 2 - o.left, cy: (r.top + r.bottom) / 2 - o.top };
+    }
+
+    function arrow(x1, y1, x2, y2, color = "#5c5a54") {
+      return `<path d="M${x1} ${y1}H${x2 - 2}" stroke="${color}" stroke-width="1.6" fill="none"/><path d="M${x2 - 9} ${y2 - 6}l7 6-7 6" stroke="${color}" stroke-width="1.6" fill="none"/>`;
+    }
+
+    // Money flow: arrows between the nodes, and the broken line between the two wallets.
+    function wires2(g) {
+      const flow = g.querySelector(".flow2");
+      const svg = flow.querySelector("svg.wires");
+      const n = (k) => box(flow.querySelector(`[data-n="${k}"]`), flow);
+      const a = n("a"), p = n("p"), t = n("t"), v1 = n("v1"), v2 = n("v2");
+      let d = "";
+      d += arrow(a.r + 10, a.cy, p.l - 10, a.cy);
+      d += arrow(p.r + 10, t.cy, t.l - 10, t.cy);
+      // Fan out to the venues.
+      const fx = t.r + 10, mx = (t.r + v1.l) / 2;
+      for (const v of [v1, v2]) {
+        d += `<path d="M${fx} ${t.cy}C${mx} ${t.cy} ${mx} ${v.cy} ${v.l - 12} ${v.cy}" stroke="#5c5a54" stroke-width="1.6" fill="none"/>`;
+        d += `<path d="M${v.l - 11} ${v.cy - 6}l7 6-7 6" stroke="#5c5a54" stroke-width="1.6" fill="none"/>`;
+      }
+      // Under the row: your wallet to the Tinted wallet, cut where the label sits.
+      const y = Math.max(a.b, t.b, p.b) + 46;
+      const cut = flow.querySelector(".cut");
+      cut.style.left = a.cx + "px";
+      cut.style.width = t.cx - a.cx + "px";
+      cut.style.top = y - 14 + "px";
+      const label = cut.getBoundingClientRect().width;
+      const mid = (a.cx + t.cx) / 2;
+      const half = 190;
+      const dash = 'stroke="#383733" stroke-width="1.6" stroke-dasharray="5 6" fill="none"';
+      d += `<path d="M${a.cx} ${a.b + 8}V${y}H${mid - half}" ${dash}/>`;
+      d += `<path d="M${mid + half} ${y}H${t.cx}V${t.b + 8}" ${dash}/>`;
+      svg.innerHTML = d;
+    }
+
+    // Fees: both sources join, then buy, then burn.
+    function wires8(g) {
+      const f = g.querySelector(".fees");
+      const svg = f.querySelector("svg.wires");
+      const n = (k) => box(f.querySelector(`[data-n="${k}"]`), f);
+      const s1 = n("s1"), s2 = n("s2"), pct = n("pct"), buy = n("buy"), burn = n("burn");
+      const jx = pct.l - 6, jy = buy.cy;
+      const c = "#5c5a54";
+      let d = "";
+      for (const s of [s1, s2]) d += `<path d="M${s.r + 10} ${s.cy}C${(s.r + jx) / 2} ${s.cy} ${(s.r + jx) / 2} ${jy} ${jx} ${jy}" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+      d += `<path d="M${pct.r + 6} ${jy}H${buy.l - 12}" stroke="${c}" stroke-width="1.6" fill="none"/><path d="M${buy.l - 11} ${jy - 6}l7 6-7 6" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+      d += arrow(buy.r + 10, buy.cy, burn.l - 10, buy.cy, "#ee5b2b");
+      svg.innerHTML = d;
+    }
+  </script>
+</body>

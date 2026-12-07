@@ -10,7 +10,7 @@ there is no on-chain transfer from one to the other.
 
 A Solana Perps and Prediction Markets Hackathon entry, December 2026.
 
-Site: [tinted-seven.vercel.app](https://tinted-seven.vercel.app) · X: [@tintedtrade](https://x.com/tintedtrade)
+Site: [tinted.trade](https://tinted.trade) · X: [@tintedtrade](https://x.com/tintedtrade)
 
 ## The terminal
 
