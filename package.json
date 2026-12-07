@@ -4,6 +4,7 @@
   "description": "A private trading terminal for Solana perps and prediction markets",
   "repository": "github:tinted-trade/tinted",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3330",

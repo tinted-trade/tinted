@@ -126,3 +126,5 @@ The code calls the Tinted wallet the "desk" and the user's own wallet "main".
   their markets and rules. Not financial advice.
 
 Not affiliated with Solana, Phoenix, Jupiter, Privacy Cash or Helius.
+
+MIT licensed. See [LICENSE](LICENSE).
