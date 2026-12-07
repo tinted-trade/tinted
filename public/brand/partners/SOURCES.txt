@@ -1,0 +1,60 @@
+Official logo sources (downloaded 2026-12-07). Files are byte-for-byte as published; nothing redrawn or edited.
+
+SOLANA  (kit page: https://solana.com/branding — page itself sits behind a Vercel bot checkpoint for curl,
+         so files were taken from the site's own source repo, the exact files served at solana.com/src/img/branding/)
+  solana-wordmark-white.svg       <- https://raw.githubusercontent.com/solana-foundation/solana-com/main/apps/web/public/src/img/branding/solanaLogo.svg
+                                     (= https://solana.com/src/img/branding/solanaLogo.svg, "Official Solana horizontal logo")
+  solana-mark.svg                 <- https://raw.githubusercontent.com/solana-foundation/solana-com/main/apps/web/public/src/img/branding/solanaLogoMark.svg
+                                     (= https://solana.com/src/img/branding/solanaLogoMark.svg, "Official Solana gradient logomark")
+  solana-wordtype-only-white.svg  <- https://raw.githubusercontent.com/solana-foundation/solana-com/main/apps/web/public/src/img/branding/solanaWordMark.svg
+                                     (= https://solana.com/src/img/branding/solanaWordMark.svg, "Official Solana wordmark")
+  Repo commit at download time: 66cf833798fb973ae3cb9cb87bac653661825666
+
+HELIUS  (kit page: https://www.helius.dev/brand — "Helius Brand Kit")
+  helius-wordmark-white.svg  <- https://www.helius.dev/Helius-Brandkit/Helius/Helius-Horizontal-Logo-White.svg
+  helius-wordmark-color.svg  <- https://www.helius.dev/Helius-Brandkit/Helius/Helius-Horizontal-Logo.svg
+  helius-mark.svg            <- https://www.helius.dev/Helius-Brandkit/Helius/Helius-Icon.svg
+  helius-mark-white.svg      <- https://www.helius.dev/Helius-Brandkit/Helius/Helius-Icon-White.svg
+
+PHOENIX  (no brand kit found on phoenix.trade, docs.phoenix.trade or the Ellipsis-Labs GitHub org)
+  phoenix-wordmark-orange.svg          <- https://mintcdn.com/ellipsislabs/ATrCr5hWKehgh2fc/logo/Logo_Orange.svg%20(1).svg
+                                          (logo image used on the official docs site https://docs.phoenix.trade/)
+  phoenix-wordmark-color-darktext.svg  <- https://cdn.prod.website-files.com/6682724078514acfa240fba3/6939dfed342f79d55f88a3e4_phoenix-new.svg
+                                          (used on Ellipsis Labs' official site https://www.ellipsislabs.xyz/, Phoenix's parent company)
+  phoenix-mark.svg                     <- https://www.phoenix.trade/img/phoenix-mark-orange-sm.svg
+                                          (mark used on https://www.phoenix.trade/; same file is in github.com/Ellipsis-Labs/perps-observatory/public/)
+
+JUPITER  (kit page: https://developers.jup.ag/docs/resources/brand-kit -> links github.com/jup-ag/docs/tree/main/static/files/brand-kit)
+  jupiter-brand-kit-zip/jupiter-brand-kit.zip  <- https://raw.githubusercontent.com/jup-ag/docs/main/static/files/brand-kit/jupiter-brand-kit.zip
+  jupiter-brand-kit-zip/extracted/            <- that zip, unzipped (__MACOSX entries skipped)
+  jupiter-wordmark-white.svg           <- zip: JupiterLogo/logowithtext-dark.svg        (kit's "dark" = for dark backgrounds, white text)
+  jupiter-wordmark-color-darktext.svg  <- zip: JupiterLogo/logo-with-text-bright.svg    (for light backgrounds, #111726 text)
+  jupiter-mark.svg                     <- zip: JupiterLogo/logo-dark.svg                (mark, dark-background gradient)
+  jupiter-mark-for-light-bg.svg        <- zip: JupiterLogo/logo-bright.svg              (mark, light-background gradient)
+  jupiter-poweredby-white.svg          <- zip: PoweredByJupiter/poweredbyjupiter-dark.svg ("Powered by Jupiter" lockup, dark bg)
+  jupiter-mark-site-current.svg        <- https://jup.ag/svg/jupiter-logo.svg (mark currently served on jup.ag; slightly newer green #ACF47D, has a drop-shadow filter)
+
+PRIVACY CASH  (official site https://www.privacycash.org/ ; it links GitHub org https://github.com/Privacy-Cash and X @theprivacycash, docs https://privacycash.mintlify.app/)
+  No brand kit, no SVG and no wordmark file published on the site, the docs or any of the six Privacy-Cash GitHub repos.
+  privacycash-mark.png (PNG, 350x350, the largest official file) <- https://www.privacycash.org/logo.png
+       (byte-identical to the docs logo https://mintcdn.com/privacycash/GgcGM2aWyAU0yUbZ/images/logo_transparent.png ;
+        the docs favicon https://mintcdn.com/privacycash/NXbWRNqLqCUkjc74/images/logo_small.png is the same art at 96x96)
+
+METEORA  (official site https://www.meteora.ag/ , docs https://docs.meteora.ag/ ; downloaded 2026-12-07)
+  No brand kit, press kit or logo licence published on the site or the docs (meteora.ag/brand, /media-kit, /press all 404).
+  meteora-mark.svg  <- https://www.meteora.ag/icons/v2.svg
+                       (the mark meteora.ag serves as its own site icon; same art as the docs logo
+                        https://mintcdn.com/meteora/FuYCvEvL3a7_z_Mt/assets/logo/meteora.png ), sha1 15afb8ac9218e3db4588f74fd87c30c50b8a5ee4
+  meteora-mark-mono.svg  the same file with the three gradient stops set to #FFFFFF (made here; Meteora publishes no one-colour file)
+  Licence: none stated. Used only to name Meteora as the venue where $TINTED trades, as with the other partner marks.
+  No standalone wordmark file is published (the docs header PNG reads "Meteora Docs"), so the site sets the name in its own type next to the mark.
+
+
+FILES IN THIS FOLDER (public/brand/partners)
+  <brand>-wordmark-*.svg, <brand>-mark.svg   official files as listed above, copied unchanged
+  *-mono.svg   one-colour (white) versions. Same paths as the official file; only colour values changed
+               (gradient stops and fills set to #FFFFFF). Helius mono files are Helius's own white files.
+  privacycash-mark.svg        the official PNG embedded unchanged in an SVG wrapper
+  privacycash-mark-mono.svg   the same with a greyscale filter (Privacy Cash publishes no vector)
+  privacycash-mark-96.png     the official PNG scaled to 96x96 (the size of their own small logo), 13 KB
+                              instead of 98 KB; this is the file the site loads

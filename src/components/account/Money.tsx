@@ -1,0 +1,301 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useDesk, useMainSigner } from "@/lib/account";
+import { fmtSize, fmtUsdc, shortAddr } from "@/lib/format";
+import {
+  cashOutMax,
+  clearJob,
+  floor2,
+  jobOpen,
+  newCashOutJob,
+  newFundJob,
+  quoteCashOut,
+  quoteFund,
+  runJob,
+  useFunds,
+  useJob,
+  type Job,
+} from "@/lib/funds";
+import { backToOrder, ensureUnlocked, useMoneyUi } from "@/lib/money-ui";
+import { useTrader } from "@/lib/perps/trader";
+import { privacy } from "@/lib/privacy";
+import { Btn, Caps, Field, Progress, Row } from "../ui";
+
+/** Said once in each money sheet: the honest limit of the privacy pool. */
+export const LINK_NOTE = "Amounts and timing can still link the two wallets. Round amounts help.";
+
+const usdc = (v: number) => `${fmtUsdc(v)} USDC`;
+const sol = (v: number) => `${Number(v.toFixed(3))} SOL`;
+const clock = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+/** Re-renders when balances, terms or the Phoenix account change, so quotes stay current. */
+function useQuoteInputs() {
+  useFunds((s) => s.b);
+  useFunds((s) => s.terms);
+  useTrader((s) => s.account);
+}
+
+/** The main wallet money goes back to: the connected one, else the one that locks the Tinted wallet. */
+function useReceiver(): string | null {
+  const main = useMainSigner();
+  return main?.publicKey.toBase58() ?? privacy.desk.owner?.() ?? null;
+}
+
+function Head({ title, sub }: { title: string; sub?: React.ReactNode }) {
+  return (
+    <div>
+      <div className="display text-[22px] leading-tight">{title}</div>
+      {sub && <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{sub}</p>}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------------------------------------- */
+/* Add funds                                                                                                    */
+/* ---------------------------------------------------------------------------------------------------------- */
+
+/**
+ * Amount, one approval, then the progress of everything after it. The main wallet signs once (USDC and the SOL for
+ * the Tinted wallet's fees go into the pool together); the rest moves by itself.
+ */
+export function AddFunds() {
+  const job = useJob((s) => s.job);
+  const prefill = useMoneyUi((s) => s.prefill);
+  const returnTo = useMoneyUi((s) => s.returnTo);
+  const main = useMainSigner();
+  const desk = useDesk();
+  const b = useFunds((s) => s.b);
+  const target = usePathname()?.startsWith("/trade/predictions") ? "wallet" : "perps";
+  const [amount, setAmount] = useState(prefill ? String(prefill) : "");
+  const [busy, setBusy] = useState(false);
+  useQuoteInputs();
+
+  useEffect(() => {
+    if (prefill) setAmount(String(prefill));
+  }, [prefill]);
+
+  if (job && (jobOpen(job) || job.kind === "fund")) return <JobView job={job} />;
+
+  const amt = Number(amount) || 0;
+  const q = quoteFund(amt, target);
+  const problem = !main ? "Connect your wallet" : q.problem;
+
+  const start = async () => {
+    if (!main) return;
+    setBusy(true);
+    const go = async () => {
+      const address = privacy.desk.address();
+      if (!address) return;
+      newFundJob({ desk: address, main: main.publicKey.toBase58(), amount: amt, target, returnTo });
+      await runJob(main);
+    };
+    if (await ensureUnlocked(main, () => void go())) await go();
+    setBusy(false);
+  };
+
+  return (
+    <div className="w-full space-y-4 p-4 sm:w-[360px]">
+      <Head title="Add funds" sub="From your main wallet. One approval, then it moves by itself." />
+      <div>
+        <Field
+          big
+          label="Amount"
+          suffix="USDC"
+          value={amount}
+          onChange={setAmount}
+          right={
+            b.mainUsdc != null && (
+              <button className="num transition-colors hover:text-text" onClick={() => setAmount(String(floor2(b.mainUsdc!)))}>
+                {fmtUsdc(b.mainUsdc)} in wallet
+              </button>
+            )
+          }
+        />
+        <div className="mt-1.5 flex gap-3">
+          {[25, 50, 100, 250].map((v) => (
+            <button key={v} onClick={() => setAmount(String(v))} className={`num text-[11px] transition-colors hover:text-text ${amt === v ? "text-text" : "text-faint"}`}>
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+      {amt > 0 && (
+        <div className="border-t border-line pt-2">
+          <Row leader k="Pool fee" v={usdc(q.fee)} tone="muted" />
+          {q.solAdd > 0 && <Row leader k={q.opensPhoenix ? "SOL for fees and account" : "SOL for fees"} v={sol(q.solAdd)} tone="muted" />}
+          <Row leader k={target === "perps" ? "In Phoenix" : "In your Tinted wallet"} v={usdc(q.arrives)} />
+        </div>
+      )}
+      <Btn tone="accent" size="lg" className="w-full" busy={busy} disabled={!!problem || desk.state === "none"} onClick={start}>
+        {problem ?? `Add ${fmtSize(amt, 2)} USDC`}
+      </Btn>
+      <p className="text-[11px] leading-relaxed text-faint">
+        {q.solAdd > 0 && "The SOL covers network fees. "}
+        {LINK_NOTE}
+      </p>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------------------------------------- */
+/* Cash out                                                                                                     */
+/* ---------------------------------------------------------------------------------------------------------- */
+
+/** Everything back to the main wallet in one click. The main wallet does not sign. */
+export function CashOut() {
+  const job = useJob((s) => s.job);
+  const main = useMainSigner();
+  const receiver = useReceiver();
+  const [amount, setAmount] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useQuoteInputs();
+  const max = cashOutMax();
+
+  // Max by default, and it follows the balances until the person types.
+  useEffect(() => {
+    if (!touched) setAmount(max > 0 ? String(max) : "");
+  }, [max, touched]);
+
+  if (job && (jobOpen(job) || job.kind === "cashout")) return <JobView job={job} />;
+
+  const amt = Number(amount) || 0;
+  const q = quoteCashOut(amt);
+  const problem = !receiver ? "Connect your main wallet" : q.problem;
+
+  const start = async () => {
+    if (!receiver) return;
+    setBusy(true);
+    const go = async () => {
+      const address = privacy.desk.address();
+      if (!address) return;
+      newCashOutJob({ desk: address, main: receiver, amount: amt });
+      await runJob(main);
+    };
+    if (await ensureUnlocked(main, () => void go())) await go();
+    setBusy(false);
+  };
+
+  return (
+    <div className="w-full space-y-4 p-4 sm:w-[360px]">
+      <Head title="Cash out" sub={receiver ? `To your main wallet ${shortAddr(receiver)}. It does not sign anything.` : "To your main wallet. It does not sign anything."} />
+      <Field
+        big
+        label="Amount"
+        suffix="USDC"
+        value={amount}
+        onChange={(v) => {
+          setTouched(true);
+          setAmount(v);
+        }}
+        right={
+          <button
+            className="num transition-colors hover:text-text"
+            onClick={() => {
+              setTouched(false);
+              setAmount(String(max));
+            }}
+          >
+            Max {fmtUsdc(max)}
+          </button>
+        }
+      />
+      {amt > 0 && (
+        <div className="border-t border-line pt-2">
+          <Row leader k="Pool fee" v={usdc(q.fee)} tone="muted" />
+          <Row leader k="Arrives" v={usdc(q.arrives)} />
+        </div>
+      )}
+      <Btn tone="paper" size="lg" className="w-full" busy={busy} disabled={!!problem} onClick={start}>
+        {problem ?? `Cash out ${fmtSize(amt, 2)} USDC`}
+      </Btn>
+      <p className="text-[11px] leading-relaxed text-faint">{LINK_NOTE}</p>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------------------------------------- */
+/* Progress                                                                                                     */
+/* ---------------------------------------------------------------------------------------------------------- */
+
+/** One view for a job from start to finish: steps, then the result. Survives closing the sheet and reloading. */
+export function JobView({ job }: { job: Job }) {
+  const main = useMainSigner();
+  const close = useMoneyUi((s) => s.close);
+  const [busy, setBusy] = useState(false);
+  const fund = job.kind === "fund";
+  const failed = job.steps.find((s) => s.status === "error");
+  const interrupted = job.state === "stopped" && !failed;
+
+  const resume = async () => {
+    setBusy(true);
+    if (await ensureUnlocked(main, () => void runJob(main))) await runJob(main);
+    setBusy(false);
+  };
+
+  if (job.state === "done") {
+    const arrived = job.arrived;
+    return (
+      <div className="w-full space-y-4 p-4 sm:w-[360px]">
+        <Head
+          title={fund ? "Ready to trade" : "On its way"}
+          sub={
+            fund
+              ? arrived != null
+                ? `${usdc(arrived)} ${job.target === "perps" ? "in Phoenix" : "in your Tinted wallet"}.`
+                : "Your funds are in place."
+              : `${arrived != null ? usdc(arrived) : "Your USDC"} to ${shortAddr(job.main)}. It can take a minute to show.`
+          }
+        />
+        <Progress steps={job.steps} />
+        <Btn
+          tone={fund ? "accent" : "default"}
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            const back = job.returnTo === "order";
+            clearJob();
+            if (back) backToOrder();
+            else close();
+          }}
+        >
+          {job.returnTo === "order" ? "Back to your order" : "Done"}
+        </Btn>
+      </div>
+    );
+  }
+
+  const title = `${fund ? "Adding" : "Cashing out"} ${usdc(job.amount)}`;
+  return (
+    <div className="w-full space-y-4 p-4 sm:w-[360px]">
+      <Head
+        title={title}
+        sub={
+          job.state === "waiting" && job.until
+            ? `Waits in the pool until ${clock(job.until)}, then continues by itself.`
+            : interrupted
+              ? "Paused. Continue where it stopped."
+              : failed
+                ? "Stopped. Nothing is lost: continue where it stopped."
+                : fund
+                  ? "Keep this tab open. You can close this panel."
+                  : "Your main wallet does not sign. Keep this tab open."
+        }
+      />
+      <Progress steps={job.steps} />
+      {(interrupted || failed) && (
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <Btn size="lg" tone="ghost" onClick={clearJob} title="Stop here. Funds stay where they are now and show in your balance.">
+            Dismiss
+          </Btn>
+          <Btn tone="accent" size="lg" busy={busy} onClick={resume}>
+            {failed ? "Try again" : "Continue"}
+          </Btn>
+        </div>
+      )}
+      {job.state === "running" && <Caps className="block text-faint">Step {job.steps.findIndex((s) => s.status === "active") + 1} of {job.steps.length}</Caps>}
+    </div>
+  );
+}

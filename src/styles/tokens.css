@@ -1,0 +1,110 @@
+/*
+ * Tinted design tokens. The single source of colour, type, spacing and motion
+ * for the landing and the terminal. Tailwind classes (bg-panel, text-muted,
+ * border-line, ...) map onto the colour tokens in src/app/globals.css, and the
+ * chart reads them at runtime. Keep the names; change the values.
+ *
+ * Colour: warm ink surfaces, paper text, one signal colour (ember, from the
+ * orange family of Phoenix and Helius) that means "your Tinted wallet is on".
+ * "tinted" is a darker text value used for one word at a time, never for body.
+ *
+ * Meaning:
+ *   accent  the Tinted wallet, the one colour that means something
+ *   up/down price direction, long/short, profit/loss
+ *   warn    liquidation and low balances
+ */
+:root {
+  /* Surfaces, darkest first */
+  --nd-bg: #0b0b0a;
+  --nd-panel: #111110;
+  --nd-panel-2: #191917;
+  --nd-line: #252421;
+  --nd-line-strong: #383733;
+
+  /* Text */
+  --nd-text: #ebe8e2;
+  --nd-muted: #8f8b83;
+  --nd-faint: #5c5a54;
+  --nd-tinted: #66635c;
+  --nd-smoke: #34332f; /* dividers on panels, disabled text */
+
+  /* Signal */
+  --nd-accent: #ee5b2b;
+  --nd-accent-ink: #160a05;
+  --nd-accent-soft: #2a140c;
+
+  /* Direction */
+  --nd-up: #3fcf8e;
+  --nd-up-soft: #10261b;
+  --nd-down: #f2506b;
+  --nd-down-soft: #2d1218;
+  --nd-warn: #e2b23f;
+
+  /*
+   * Type. One family, Archivo, set by next/font as --font-archivo.
+   * --font-ui and --font-num feed Tailwind's font-sans and font-mono in
+   * globals.css, so the terminal's numbers are Archivo with tabular figures.
+   * Addresses alone use the system monospace, small.
+   */
+  --font-ui: var(--font-archivo);
+  --font-num: var(--font-archivo);
+  --nd-font: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --nd-font-ui: var(--nd-font);
+  --nd-font-num: var(--nd-font);
+  --nd-font-display: var(--nd-font);
+  --nd-font-addr: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  /* Width axis: wide for headlines, normal for text. */
+  --nd-wdth-display: 112;
+  --nd-wdth-text: 100;
+
+  /* Type scale: six sizes. */
+  --nd-text-xs: 12px; /* labels, table heads, footnotes */
+  --nd-text-sm: 13.5px; /* UI, tables */
+  --nd-text-md: 16px; /* body */
+  --nd-text-lg: 20px; /* lead paragraph */
+  --nd-text-xl: clamp(26px, 1.6vw + 18px, 38px); /* section titles */
+  --nd-text-2xl: clamp(38px, 4.4vw + 20px, 80px); /* the one headline */
+  --nd-text-2xs: 10.5px; /* terminal only: caps labels */
+  --nd-tracking-caps: 0.12em; /* terminal only */
+  --nd-leading-tight: 1;
+  --nd-leading-snug: 1.2;
+  --nd-leading-body: 1.5;
+  --nd-tracking-display: -0.035em;
+  --nd-tracking-title: -0.02em;
+
+  /* Spacing, 4px base */
+  --nd-space-1: 4px;
+  --nd-space-2: 8px;
+  --nd-space-3: 12px;
+  --nd-space-4: 16px;
+  --nd-space-5: 24px;
+  --nd-space-6: 32px;
+  --nd-space-7: 48px;
+  --nd-space-8: 64px;
+  --nd-space-9: 96px;
+  --nd-space-10: 144px;
+
+  /* Grid: 12 columns */
+  --nd-page-max: 1344px;
+  --nd-page-pad: clamp(20px, 3.4vw, 48px);
+  --nd-gutter: clamp(16px, 1.7vw, 24px);
+
+  /* Radii: almost square. Nothing is round but status dots. */
+  --nd-radius-xs: 2px;
+  --nd-radius-sm: 3px;
+  --nd-radius-md: 4px;
+
+  /*
+   * Motion. Short and weighted. "spring" overshoots by a hair and settles;
+   * use it for things that move into place (rows, digits). Nothing loops on
+   * its own except the explainer on the landing.
+   */
+  --nd-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nd-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --nd-ease-spring: cubic-bezier(0.3, 1.25, 0.55, 1);
+  --nd-dur-fast: 140ms;
+  --nd-dur-base: 260ms;
+  --nd-dur-move: 560ms;
+  --nd-dur-slow: 900ms;
+}

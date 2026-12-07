@@ -1,0 +1,1042 @@
+/*
+ * /token. Builds on landing.css (header, tape, type, sections) and the tokens.
+ * Ember appears only where it means Tinted itself: $TINTED, the buyback and the burn.
+ * Everything else is paper stepping darker, like window film (bands, rails, bars).
+ */
+
+/* ---------- Marks ---------- */
+
+.tk-pmark,
+.tk-tmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.tk-pmark img {
+  display: block;
+}
+
+.tk-tmark-ember {
+  color: var(--nd-accent);
+}
+
+.tk-tmark-paper {
+  color: var(--nd-text);
+}
+
+.tk-tmark-faint {
+  color: var(--nd-faint);
+}
+
+/* ---------- Hero ---------- */
+
+.tk-hero-grid {
+  padding-top: clamp(48px, 6vw, 88px);
+  align-items: start;
+}
+
+.tk-hero-text {
+  grid-column: 1 / 8;
+  padding-top: 6px;
+}
+
+.tk-hero-card {
+  grid-column: 9 / 13;
+}
+
+.tk-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px;
+  font-size: var(--nd-text-sm);
+  font-weight: 600;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.005em;
+}
+
+.tk-spec {
+  background: var(--nd-panel);
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-radius-sm);
+  font-size: var(--nd-text-sm);
+  box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--nd-accent) 22%, transparent);
+}
+
+.tk-spec-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border-bottom: 1px solid var(--nd-line);
+}
+
+.tk-coin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: var(--nd-radius-sm);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--nd-accent) 16%, transparent), transparent 70%),
+    var(--nd-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nd-accent) 34%, transparent);
+}
+
+.tk-spec-sym {
+  font-size: var(--nd-text-lg);
+  font-weight: 600;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.tk-spec-sub {
+  color: var(--nd-muted);
+  font-size: var(--nd-text-xs);
+  margin-top: 3px;
+}
+
+.tk-status,
+.tk-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--nd-line-strong);
+  border-radius: var(--nd-radius-xs);
+  color: var(--nd-muted);
+  font-size: var(--nd-text-xs);
+  font-weight: 400;
+  font-variation-settings: "wdth" 100;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.tk-status {
+  margin-left: auto;
+}
+
+.tk-status.is-live {
+  color: var(--nd-text);
+}
+
+.tk-tag {
+  height: 22px;
+  margin-left: 8px;
+  vertical-align: 3px;
+}
+
+.tk-spec-rows {
+  margin: 0;
+  padding: 4px 18px;
+}
+
+.tk-spec-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--nd-line);
+}
+
+.tk-spec-rows > div:last-child {
+  border-bottom: 0;
+}
+
+.tk-spec-rows dt {
+  color: var(--nd-muted);
+}
+
+.tk-spec-rows dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: right;
+}
+
+.tk-spec-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 14px 18px;
+  border-top: 1px solid var(--nd-line);
+  background: linear-gradient(90deg, var(--nd-accent-soft), transparent 75%);
+  color: var(--nd-text);
+}
+
+.tk-spec-foot .tnum {
+  color: var(--nd-accent);
+  font-weight: 500;
+}
+
+.landing .tk-addr {
+  color: var(--nd-text);
+  text-decoration: underline;
+  text-decoration-color: var(--nd-line-strong);
+  text-underline-offset: 4px;
+}
+
+/* ---------- Fee flow (Sankey) ---------- */
+
+.ff {
+  position: relative;
+  font-size: var(--nd-text-sm);
+}
+
+.ff-h {
+  position: relative;
+  width: 100%;
+}
+
+.ff-v {
+  display: none;
+}
+
+.ff-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ff-h > .ff-svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.ff-slot {
+  position: absolute;
+  display: flex;
+}
+
+.ff-slot.is-src {
+  padding-bottom: 0;
+}
+
+.ff-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  background: var(--nd-panel);
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-radius-sm);
+  overflow: hidden;
+}
+
+.ff-card.is-burn {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--nd-accent) 9%, transparent), transparent 55%),
+    var(--nd-panel);
+  border-color: color-mix(in srgb, var(--nd-accent) 42%, var(--nd-line));
+}
+
+/* A port where the bands meet the card. */
+.ff-slot.is-src .ff-card::after,
+.ff-slot.is-dst .ff-card::before {
+  content: "";
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  background: var(--nd-line-strong);
+}
+
+.ff-slot.is-src .ff-card::after {
+  right: -1px;
+}
+
+.ff-slot.is-dst .ff-card::before {
+  left: -1px;
+}
+
+.ff-slot.is-dst .ff-card.is-burn::before {
+  background: var(--nd-accent);
+}
+
+.ff-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ff-card-name {
+  font-weight: 500;
+  font-variation-settings: "wdth" 106;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ff-card-value {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: clamp(24px, 1.3vw + 12px, 34px);
+  font-weight: 500;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ff-card.is-burn > .ff-card-value {
+  color: var(--nd-accent);
+}
+
+.ff-card.is-small .ff-card-head .ff-card-value {
+  margin: 0 0 0 auto;
+  padding: 0;
+  font-size: clamp(20px, 0.8vw + 12px, 26px);
+}
+
+.ff-card-sub {
+  margin: 6px 0 0;
+  color: var(--nd-muted);
+  font-size: var(--nd-text-xs);
+  line-height: 1.4;
+}
+
+.ff-card.is-small .ff-card-sub {
+  margin-top: auto;
+}
+
+.ff-card-rows {
+  margin: 18px 0 0;
+  font-size: var(--nd-text-xs);
+}
+
+.ff-card-rows > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid var(--nd-line);
+}
+
+.ff-card-rows dt {
+  color: var(--nd-muted);
+}
+
+.ff-card-rows dd {
+  margin: 0;
+}
+
+.ff-card-foot {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--nd-line);
+  font-size: var(--nd-text-xs);
+  color: var(--nd-text);
+}
+
+.ff-card.is-burn .ff-card-foot {
+  margin-top: auto;
+}
+
+.ff-card.is-burn .ff-card-rows {
+  margin-bottom: 14px;
+}
+
+/* Share labels, sitting on their bands. */
+.ff-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 8px;
+  background: var(--nd-bg);
+  border: 1px solid var(--nd-line-strong);
+  border-radius: var(--nd-radius-xs);
+  font-size: var(--nd-text-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--nd-text);
+}
+
+.ff-tag.is-burn {
+  border-color: color-mix(in srgb, var(--nd-accent) 50%, var(--nd-line));
+}
+
+/* Bands fade in one after another; dots run along them while on screen. */
+.ff.is-wait .ff-ribbon,
+.ff.is-wait .ff-tag {
+  opacity: 0;
+}
+
+.ff.is-on .ff-ribbon {
+  animation: ff-in var(--nd-dur-slow) var(--nd-ease-out) both;
+}
+
+.ff.is-on .ff-tag {
+  animation: ff-in var(--nd-dur-slow) var(--nd-ease-out) 500ms both;
+}
+
+@keyframes ff-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ff-dots {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  animation: ff-run 6s linear infinite;
+  animation-play-state: paused;
+  opacity: 0;
+  transition: opacity 600ms linear;
+}
+
+.ff-v .ff-dots {
+  stroke-width: 2;
+}
+
+.ff.is-on .ff-dots {
+  animation-play-state: running;
+  opacity: 1;
+}
+
+.ff.is-paused .ff-dots {
+  animation-play-state: paused;
+}
+
+.ff-dots.is-burn {
+  stroke: var(--nd-accent);
+}
+
+.ff-dots.is-meteora,
+.ff-dots.is-team {
+  stroke: color-mix(in srgb, var(--nd-text) 70%, transparent);
+}
+
+@keyframes ff-run {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+/* ---------- Token fee split ---------- */
+
+.sp {
+  font-size: var(--nd-text-sm);
+}
+
+.sp-bar {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: clamp(64px, 6vw, 88px);
+  overflow: hidden;
+}
+
+/* A slow glint across the film. */
+.sp-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, #ffffff 12%, transparent) 50%, transparent 60%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: tk-glint 9s var(--nd-ease-in-out) 1.5s infinite;
+}
+
+@keyframes tk-glint {
+  0% {
+    background-position: 130% 0;
+  }
+  30%,
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+.sp-seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 12px;
+  border-radius: var(--nd-radius-xs);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent);
+}
+
+.sp-seg.is-burn {
+  background: var(--nd-accent);
+  color: var(--nd-accent-ink);
+}
+
+.sp-seg.is-meteora {
+  background: color-mix(in srgb, var(--nd-text) 40%, var(--nd-bg));
+  color: var(--nd-bg);
+}
+
+.sp-seg.is-team {
+  background: color-mix(in srgb, var(--nd-text) 15%, var(--nd-bg));
+  color: var(--nd-text);
+}
+
+.sp-seg-value {
+  font-size: clamp(16px, 0.9vw + 10px, 24px);
+  font-weight: 600;
+  font-variation-settings: "wdth" 108;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.sp.is-wait .sp-seg {
+  clip-path: inset(0 100% 0 0);
+}
+
+.sp.is-on .sp-seg {
+  animation: sp-in var(--nd-dur-slow) var(--nd-ease-out) both;
+}
+
+@keyframes sp-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.sp-scale {
+  position: relative;
+  height: 30px;
+  margin-top: 4px;
+  border-top: 1px solid var(--nd-line);
+  font-size: var(--nd-text-xs);
+  color: var(--nd-faint);
+}
+
+.sp-scale span {
+  position: absolute;
+  top: 0;
+  padding-top: 8px;
+  transform: translateX(-50%);
+}
+
+.sp-scale span::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 1px;
+  height: 5px;
+  background: var(--nd-line-strong);
+}
+
+.sp-scale span:first-child {
+  transform: none;
+}
+
+.sp-scale span:first-child::before {
+  left: 0;
+}
+
+.sp-scale span:last-child {
+  transform: translateX(-100%);
+}
+
+.sp-scale span:last-child::before {
+  left: auto;
+  right: 0;
+}
+
+.sp-legend {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--nd-gutter);
+}
+
+.sp-legend li {
+  display: flex;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nd-line);
+}
+
+.sp-swatch {
+  flex: none;
+  width: 4px;
+  height: 40px;
+  border-radius: 1px;
+}
+
+.is-burn > .sp-swatch {
+  background: var(--nd-accent);
+}
+
+.is-meteora > .sp-swatch {
+  background: color-mix(in srgb, var(--nd-text) 40%, var(--nd-bg));
+}
+
+.is-team > .sp-swatch {
+  background: color-mix(in srgb, var(--nd-text) 15%, var(--nd-bg));
+  box-shadow: inset 0 0 0 1px var(--nd-line-strong);
+}
+
+.sp-legend li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.sp-legend-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+}
+
+.sp-legend-value {
+  margin-left: auto;
+  font-size: var(--nd-text-lg);
+  letter-spacing: -0.02em;
+}
+
+.sp-legend p {
+  margin: 6px 0 0;
+  color: var(--nd-muted);
+}
+
+/* ---------- Buyback loop ---------- */
+
+.tk-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--nd-line);
+}
+
+.tk-step {
+  position: relative;
+  padding: 26px 22px 8px 0;
+}
+
+.tk-step + .tk-step {
+  padding-left: 22px;
+  border-left: 1px solid var(--nd-line);
+}
+
+/* The light runs step to step, like money through the loop. */
+.tk-step::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--nd-text);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: tk-step 7s var(--nd-ease-in-out) calc(var(--i) * 1.4s) infinite;
+}
+
+.tk-step.is-burn::before {
+  background: var(--nd-accent);
+}
+
+@keyframes tk-step {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  16% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+  17% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+  34%,
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+}
+
+.tk-step-num {
+  display: block;
+  color: var(--nd-faint);
+  font-size: var(--nd-text-xs);
+  animation: tk-num 7s linear calc(var(--i) * 1.4s) infinite;
+}
+
+@keyframes tk-num {
+  0%,
+  34%,
+  100% {
+    color: var(--nd-faint);
+  }
+  8%,
+  24% {
+    color: var(--nd-text);
+  }
+}
+
+.tk-step-icon {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin: 18px 0 14px;
+}
+
+.tk-step-icons {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.tk-step-log {
+  color: var(--nd-muted);
+}
+
+.tk-step-title {
+  margin: 0;
+  font-size: var(--nd-text-md);
+  font-weight: 500;
+  font-variation-settings: "wdth" 106;
+  letter-spacing: -0.01em;
+}
+
+.tk-step-text {
+  margin: 6px 0 0;
+  color: var(--nd-muted);
+  font-size: var(--nd-text-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Buybacks ---------- */
+
+.tk-stats {
+  margin: 0 0 32px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--nd-line);
+  border-bottom: 1px solid var(--nd-line);
+}
+
+.tk-stats > div {
+  padding: 18px 20px 20px;
+}
+
+.tk-stats > div:first-child {
+  padding-left: 0;
+}
+
+.tk-stats > div + div {
+  border-left: 1px solid var(--nd-line);
+}
+
+.tk-stats dt {
+  color: var(--nd-muted);
+  font-size: var(--nd-text-xs);
+}
+
+.tk-stats dd {
+  margin: 10px 0 0;
+  font-size: var(--nd-text-lg);
+  letter-spacing: -0.01em;
+}
+
+.tk-log {
+  background: var(--nd-panel);
+  border: 1px solid var(--nd-line);
+  border-radius: var(--nd-radius-sm);
+  font-size: var(--nd-text-sm);
+}
+
+.tk-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tk-log-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+  column-gap: 16px;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-top: 1px solid var(--nd-line);
+}
+
+.tk-log-row > :last-child {
+  text-align: right;
+}
+
+.tk-log-head {
+  min-height: 38px;
+  border-top: 0;
+  color: var(--nd-faint);
+  font-size: var(--nd-text-xs);
+}
+
+.tk-log-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 64px 20px 68px;
+  border-top: 1px solid var(--nd-line);
+  text-align: center;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 11px,
+    color-mix(in srgb, var(--nd-text) 2.2%, transparent) 11px 12px
+  );
+}
+
+.tk-log-empty p {
+  margin: 0;
+  color: var(--nd-muted);
+}
+
+/* ---------- Why ---------- */
+
+.tk-why {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--nd-line);
+}
+
+.tk-why article {
+  padding: 28px 28px 8px 0;
+}
+
+.tk-why article + article {
+  padding-left: 28px;
+  border-left: 1px solid var(--nd-line);
+}
+
+.tk-why p {
+  margin: 12px 0 0;
+}
+
+.tk-why p + p {
+  margin-top: 4px;
+}
+
+.tk-why p {
+  color: color-mix(in srgb, var(--nd-text) 74%, var(--nd-bg));
+  max-width: 30em;
+}
+
+/* ---------- Motion off: everything in place, nothing runs ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ff.is-wait .ff-ribbon,
+  .ff.is-wait .ff-tag {
+    opacity: 1;
+  }
+
+  .sp.is-wait .sp-seg {
+    clip-path: none;
+  }
+
+  .ff-dots,
+  .sp-bar::after,
+  .tk-step::before {
+    display: none;
+  }
+}
+
+/* ---------- Narrow ---------- */
+
+@media (max-width: 1100px) {
+  .tk-hero-card {
+    grid-column: 8 / 13;
+  }
+
+  .tk-hero-text {
+    grid-column: 1 / 8;
+  }
+
+  .ff-card {
+    padding: 12px 13px;
+  }
+
+  .ff-card-rows {
+    margin-top: 12px;
+  }
+
+  .tk-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tk-step:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .tk-step:nth-child(n + 4) {
+    border-top: 1px solid var(--nd-line);
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .ff-h {
+    display: none;
+  }
+
+  .ff-v {
+    display: block;
+  }
+
+  .ff-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2%;
+  }
+
+  .ff-card.is-compact {
+    padding: 11px 10px;
+  }
+
+  .ff-card.is-compact .ff-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ff-card.is-compact .ff-card-name {
+    font-size: var(--nd-text-xs);
+    white-space: normal;
+  }
+
+  .ff-card.is-compact .ff-card-value {
+    margin-top: 10px;
+    padding-top: 0;
+    font-size: 22px;
+  }
+
+  .ff-card.is-compact.is-small .ff-card-sub {
+    margin-top: 6px;
+  }
+
+  .ff-card.is-compact .ff-card-foot {
+    margin-top: 8px;
+    padding-top: 7px;
+  }
+
+  .ff-v > .ff-svg {
+    margin: -1px 0;
+  }
+}
+
+@media (max-width: 820px) {
+  .tk-hero-text,
+  .tk-hero-card {
+    grid-column: 1 / -1;
+  }
+
+  .tk-hero-card {
+    margin-top: 56px;
+  }
+
+  .sp-legend {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  .tk-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-step,
+  .tk-step + .tk-step,
+  .tk-step:nth-child(4) {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num title icon"
+      ". text text";
+    column-gap: 10px;
+    align-items: center;
+    padding: 18px 0;
+    margin-top: 0;
+    border-left: 0;
+  }
+
+  .tk-step + .tk-step {
+    border-top: 1px solid var(--nd-line);
+  }
+
+  .tk-step-num {
+    grid-area: num;
+  }
+
+  .tk-step-icon {
+    grid-area: icon;
+    margin: 0;
+    height: auto;
+    justify-self: end;
+  }
+
+  .tk-step-title {
+    grid-area: title;
+  }
+
+  .tk-step-text {
+    grid-area: text;
+  }
+
+  .tk-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tk-stats > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .tk-stats > div:nth-child(n + 3) {
+    border-top: 1px solid var(--nd-line);
+  }
+
+  .tk-log-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+    padding: 10px 14px;
+  }
+
+  .tk-log-head {
+    display: none;
+  }
+
+  .tk-log-empty {
+    border-top: 0;
+    padding: 48px 20px 52px;
+  }
+
+  .tk-why {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-why article,
+  .tk-why article + article {
+    padding: 24px 0 20px;
+    border-left: 0;
+  }
+
+  .tk-why article + article {
+    border-top: 1px solid var(--nd-line);
+  }
+}

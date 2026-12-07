@@ -1,0 +1,41 @@
+{
+  "name": "tinted",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3330",
+    "build": "next build",
+    "start": "next start -p 3330",
+    "typecheck": "tsc --noEmit",
+    "simulate": "node --experimental-strip-types scripts/simulate-order.ts",
+    "postinstall": "node scripts/privacy-cash-circuit.mjs",
+    "privacy-cash-check": "node --experimental-strip-types scripts/privacy-cash-check.ts"
+  },
+  "dependencies": {
+    "@ellipsis-labs/rise": "0.13.0",
+    "@heliuslabs/spr": "^0.9.0-alpha",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.0.1",
+    "@solana/kit": "^8.6.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/wallet-adapter-base": "^0.9.28",
+    "@solana/wallet-adapter-react": "^0.15.40",
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "lightweight-charts": "^5.3.0",
+    "next": "16.5.0",
+    "privacycash": "1.3.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.0"
+  }
+}

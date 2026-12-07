@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+/secrets
+
+# Local editor and preview settings (they hold paths on this machine)
+.claude/
+
+# Privacy Cash proving circuit, copied from node_modules after install
+/public/privacy-cash/

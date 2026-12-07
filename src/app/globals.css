@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Colours, type and radii come from src/styles/tokens.css. */
+@theme inline {
+  --color-bg: var(--nd-bg);
+  --color-panel: var(--nd-panel);
+  --color-panel2: var(--nd-panel-2);
+  --color-line: var(--nd-line);
+  --color-line-strong: var(--nd-line-strong);
+  --color-text: var(--nd-text);
+  --color-muted: var(--nd-muted);
+  --color-faint: var(--nd-faint);
+  --color-smoke: var(--nd-smoke);
+  --color-accent: var(--nd-accent);
+  --color-accent-ink: var(--nd-accent-ink);
+  --color-accent-soft: var(--nd-accent-soft);
+  --color-up: var(--nd-up);
+  --color-up-soft: var(--nd-up-soft);
+  --color-down: var(--nd-down);
+  --color-down-soft: var(--nd-down-soft);
+  --color-warn: var(--nd-warn);
+  --font-sans: var(--nd-font-ui);
+  --font-mono: var(--nd-font-num);
+  --font-display: var(--nd-font-display);
+  --radius-xs: var(--nd-radius-xs);
+  --radius-sm: var(--nd-radius-sm);
+  --radius-md: var(--nd-radius-md);
+  --radius: var(--nd-radius-sm);
+}
+
+html,
+body {
+  background: var(--nd-bg);
+  color: var(--nd-text);
+  height: 100%;
+}
+
+body {
+  font-family: var(--nd-font-ui);
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prices, sizes, addresses. */
+.num {
+  font-family: var(--nd-font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* The display face for the big figures: Archivo set wide, tabular figures. */
+.display {
+  font-family: var(--nd-font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-variation-settings: "wdth" var(--nd-wdth-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+/* Small section labels: caps, spaced, faint. */
+.caps {
+  font-size: var(--nd-text-2xs);
+  letter-spacing: var(--nd-tracking-caps);
+  text-transform: uppercase;
+  color: var(--nd-faint);
+  font-weight: 500;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--nd-line) transparent;
+}
+
+::selection {
+  background: var(--nd-accent-soft);
+  color: var(--nd-text);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Leverage slider: a hairline track and a narrow square thumb. */
+input[type="range"].rule {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].rule::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--nd-line-strong);
+}
+input[type="range"].rule::-moz-range-track {
+  height: 1px;
+  background: var(--nd-line-strong);
+}
+input[type="range"].rule::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 7px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 1px;
+  background: var(--nd-text);
+}
+input[type="range"].rule::-moz-range-thumb {
+  width: 7px;
+  height: 14px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--nd-text);
+}
+
+@keyframes flash-up {
+  from { color: var(--nd-up); }
+}
+@keyframes flash-down {
+  from { color: var(--nd-down); }
+}
+.flash-up { animation: flash-up 0.9s var(--nd-ease-out); }
+.flash-down { animation: flash-down 0.9s var(--nd-ease-out); }
+
+@keyframes slip-in {
+  from { opacity: 0; transform: translateY(3px); }
+}
+.slip-in { animation: slip-in var(--nd-dur-base) var(--nd-ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-up, .flash-down, .slip-in, .animate-pulse { animation: none; }
+}
+
+/* Keyboard focus: one hairline in paper, never the browser's blue ring. Text fields mark focus on their own box. */
+:where(a, button, select, summary, [role="tab"], [tabindex], input[type="checkbox"], input[type="range"]):focus-visible {
+  outline: 1px solid var(--nd-text);
+  outline-offset: 1px;
+}
+
+/* Horizontal strips scroll without a visible bar; the edge mask shows there is more. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Phones: a 44 px hit area and a larger thumb on the leverage rule. */
+@media (max-width: 767.98px) {
+  input[type="range"].rule { height: 44px; }
+  input[type="range"].rule::-webkit-slider-thumb { width: 12px; height: 22px; margin-top: -11px; }
+  input[type="range"].rule::-moz-range-thumb { width: 12px; height: 22px; }
+}
