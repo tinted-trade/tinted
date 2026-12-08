@@ -11,7 +11,7 @@ export function Settings({ wallet }: { wallet?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
-  const { privateMode, setPrivateMode, waitBeforeMoving, setWaitBeforeMoving } = useMode();
+  const { privateMode, setPrivateMode, extraPrivacy, setExtraPrivacy } = useMode();
 
   return (
     <div ref={ref} className="relative">
@@ -36,10 +36,10 @@ export function Settings({ wallet }: { wallet?: boolean }) {
             )}
             <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
               <div className="flex-1">
-                <div className="text-[12px]">Wait before moving funds</div>
-                <div className="mt-0.5 text-[11px] text-faint">Added funds stay in the pool for an hour, then continue by themselves.</div>
+                <div className="text-[12px]">Extra privacy</div>
+                <div className="mt-0.5 text-[11px] text-faint">Money leaves the pool over a few hours instead of about an hour.</div>
               </div>
-              <Toggle on={waitBeforeMoving} onChange={setWaitBeforeMoving} label="Wait before moving funds" />
+              <Toggle on={extraPrivacy} onChange={setExtraPrivacy} label="Extra privacy" />
             </label>
             <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
               <div className="flex-1">

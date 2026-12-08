@@ -18,14 +18,13 @@ import { useDesk, useMainSigner, useMode } from "@/lib/account";
 import { activateTrader, buildDeposit, buildWithdraw } from "@/lib/perps/actions";
 import { refreshTrader, useTrader, type TraderAccount } from "@/lib/perps/trader";
 import { privacy } from "@/lib/privacy";
+import { padOrderTopUp, partsFor, scheduleParts, splitAmount, type PrivacyLevel } from "@/lib/privacy/mix";
 import type { MainWalletSigner, PrivacyBalances, PrivacyStep, PrivacyStepStatus, PrivacyTerms } from "@/lib/privacy/types";
 import { getConnection } from "@/lib/solana/connection";
 import { confirm, sendInstructions, type TxSigner } from "@/lib/solana/tx";
 import { refreshBalances } from "./balances";
 import { cleanError } from "./toasts";
 
-/** How long added USDC stays in the pool when "Wait before moving funds" is on. */
-export const WAIT_MS = 60 * 60_000;
 /** Below this the Tinted wallet cannot pay its own network fees for long. */
 export const SOL_LOW = 0.003;
 /** Rent for a Phoenix trader account (5,360 bytes, read from a live account), paid once by the Tinted wallet. */
@@ -114,12 +113,20 @@ const cents = (v: number) => Math.ceil(v * 100 - 1e-6) / 100;
 export const floor2 = (v: number) => Math.floor(v * 100 + 1e-6) / 100;
 const up = (v: number, step: number) => Math.ceil(v / step - 1e-9) * step;
 
-/** What a pool withdrawal of `gross` USDC costs and delivers, with the relayer's current terms. */
-export function poolExit(gross: number, terms: PrivacyTerms | null): { fee: number; arrives: number; minimum: number } {
+/** What `gross` USDC leaving the pool in `parts` withdrawals costs and delivers, with the relayer's current terms. */
+export function poolExit(gross: number, terms: PrivacyTerms | null, parts = 1): { fee: number; arrives: number; minimum: number } {
   const f = terms?.fees;
-  const fee = f ? gross * f.withdrawRate + f.withdrawFlatUsdc : 0;
+  const fee = f ? gross * f.withdrawRate + f.withdrawFlatUsdc * parts : 0;
   const minimum = f ? ((terms?.minimums?.usdc ?? 2) + f.withdrawFlatUsdc) / (1 - f.withdrawRate) : 2;
   return { fee, arrives: Math.max(0, gross - fee), minimum: cents(minimum) };
+}
+
+/** The privacy level chosen in Settings. */
+export const privacyLevel = (): PrivacyLevel => (useMode.getState().extraPrivacy ? "extra" : "standard");
+
+/** How many parts `amount` leaves the pool in, given the relayer's minimum per withdrawal. */
+export function exitParts(amount: number, terms: PrivacyTerms | null): number {
+  return partsFor(amount, poolExit(0, terms).minimum);
 }
 
 export interface FundQuote {
@@ -133,6 +140,8 @@ export interface FundQuote {
   solTake: number;
   /** True when this adds the rent for the Phoenix account. */
   opensPhoenix: boolean;
+  /** How many withdrawals the USDC leaves the pool in. */
+  parts: number;
   /** Why it cannot go, in a few words. */
   problem: string | null;
 }
@@ -146,7 +155,8 @@ export function quoteFund(amount: number, target: "perps" | "wallet"): FundQuote
   const { b, terms } = useFunds.getState();
   const trader = useTrader.getState().account;
   const opensPhoenix = target === "perps" && !trader?.exists;
-  const exit = poolExit(amount, terms);
+  const parts = exitParts(amount, terms);
+  const exit = poolExit(amount, terms, parts);
   const f = terms?.fees;
   const deskSol = b.deskSol ?? 0;
   const needNet = (opensPhoenix ? PHOENIX_RENT_SOL : 0) + FEE_FLOAT_SOL;
@@ -170,7 +180,7 @@ export function quoteFund(amount: number, target: "perps" | "wallet"): FundQuote
           : mainSol != null && mainSol < solAdd + MAIN_SOL_RESERVE
             ? `Needs ${(solAdd + MAIN_SOL_RESERVE).toFixed(3)} SOL in your wallet`
             : null;
-  return { fee: exit.fee, arrives: exit.arrives, solAdd, solTake, opensPhoenix, problem };
+  return { fee: exit.fee, arrives: exit.arrives, solAdd, solTake, opensPhoenix, parts, problem };
 }
 
 /**
@@ -191,11 +201,13 @@ export function cashOutMax(): number {
   return floor2((b.shieldedUsdc ?? 0) + (b.deskUsdc ?? 0) + (trader?.exists ? trader.withdrawable : 0));
 }
 
-export function quoteCashOut(amount: number): { fee: number; arrives: number; problem: string | null } {
+export function quoteCashOut(amount: number): { fee: number; arrives: number; parts: number; problem: string | null } {
   const { b, terms } = useFunds.getState();
-  const exit = poolExit(amount, terms);
-  const deskSol = b.deskSol ?? 0;
   const fromDesk = amount - (b.shieldedUsdc ?? 0) > 1e-6;
+  // Money that goes into the pool from the Tinted wallet leaves it in parts; money already in the pool goes whole.
+  const parts = fromDesk ? exitParts(amount, terms) : 1;
+  const exit = poolExit(amount, terms, parts);
+  const deskSol = b.deskSol ?? 0;
   const problem = !(amount > 0)
     ? "Enter an amount"
     : amount > cashOutMax() + 1e-9
@@ -205,7 +217,7 @@ export function quoteCashOut(amount: number): { fee: number; arrives: number; pr
         : fromDesk && b.deskSol != null && deskSol < SOL_LOW
           ? "Tinted wallet needs SOL. Add funds first"
           : null;
-  return { fee: exit.fee, arrives: exit.arrives, problem };
+  return { fee: exit.fee, arrives: exit.arrives, parts, problem };
 }
 
 /* -------------------------------------------------------------------------------------------------------- */
@@ -248,6 +260,9 @@ export interface Job {
   returnTo: "order" | null;
   /** USDC that arrived at the end. */
   arrived?: number;
+  /** The parts (gross USDC) the money leaves the pool in, and when each may go (ms). Set once it is in the pool. */
+  parts?: number[];
+  at?: number[];
 }
 
 const JOB_KEY = "tinted.job.v1";
@@ -428,17 +443,16 @@ async function runStep(key: JobStep["key"], main: MainWalletSigner | null, detai
       const res = await privacy.shield({ connection, main, amountUsdc: usdc, amountSol: sol, onSteps: sendDetail });
       if (res.signatures[0]) mark("addSig", res.signatures[0]);
       useMode.getState().setLastAddAt(Date.now());
+      planExit(job.amount, Date.now(), true);
       return;
     }
     case "move": {
-      const m = useMode.getState();
-      if (m.waitBeforeMoving && Date.now() < m.lastAddAt + WAIT_MS) {
-        setJob({ until: m.lastAddAt + WAIT_MS });
-        return "wait";
-      }
+      // Out of the pool in parts, each at its own random time, so nothing lines up with the deposit.
+      const { parts, at } = current().parts ? (current() as Required<Pick<Job, "parts" | "at">>) : planExit(job.amount, Date.now(), true);
       let b = await fresh();
       if (b.shieldedUsdc == null) throw new Error("The privacy pool could not be read. Try again.");
-      if (job.solTake > 0 && !job.marks.solMoved) {
+      if (job.solTake > 0 && !current().marks.solMoved) {
+        if (Date.now() < at[0]) return holdUntil(at[0]);
         const take = Math.floor(Math.min(job.solTake, b.shieldedSol ?? 0) * 1000) / 1000;
         if (take >= (useFunds.getState().terms?.minimums?.sol ?? 0.01) + 0.006 && (b.deskSol ?? 0) < FEE_FLOAT_SOL + (job.target === "perps" ? PHOENIX_RENT_SOL : 0)) {
           detail("SOL for network fees");
@@ -447,14 +461,23 @@ async function runStep(key: JobStep["key"], main: MainWalletSigner | null, detai
         mark("solMoved", Date.now());
         b = await fresh();
       }
-      if (!current().marks.usdcMoved) {
-        const take = floor2(Math.min(job.amount, b.shieldedUsdc ?? 0));
-        if (take > 0) {
+      for (let i = 0; i < parts.length; i++) {
+        if (current().marks[`part${i}`]) continue;
+        if (Date.now() < at[i]) return holdUntil(at[i]);
+        if (alreadyLeft(`pool${i}`, b.shieldedUsdc ?? 0, parts[i])) {
+          mark(`part${i}`, Date.now());
+          continue;
+        }
+        mark(`pool${i}`, b.shieldedUsdc ?? 0);
+        const take = floor2(Math.min(parts[i], b.shieldedUsdc ?? 0));
+        if (take >= poolExit(0, useFunds.getState().terms).minimum) {
+          if (parts.length > 1) detail(`Part ${i + 1} of ${parts.length}`);
           await privacy.withdrawToDesk({ connection, main: receiver(job.main), amountUsdc: take, amountSol: 0, onSteps: sendDetail });
         }
-        mark("usdcMoved", Date.now());
-        await fresh();
+        mark(`part${i}`, Date.now());
+        b = await fresh();
       }
+      mark("usdcMoved", Date.now());
       return;
     }
     case "open": {
@@ -508,21 +531,75 @@ async function runStep(key: JobStep["key"], main: MainWalletSigner | null, detai
       if (!privacy.depositFromDesk) throw new Error("This privacy backend cannot take funds back yet.");
       const res = await privacy.depositFromDesk({ connection, main: receiver(job.main), amountUsdc: Math.floor(missing * 1e6) / 1e6, onSteps: sendDetail });
       mark("poolSig", res.signatures[0] ?? "done");
+      planExit(job.amount, Date.now(), false);
       await fresh();
       return;
     }
     case "send": {
-      if (job.marks.sendSig) return;
-      const b = await fresh();
-      if (b.shieldedUsdc == null) throw new Error("The privacy pool could not be read. Try again.");
-      const gross = Math.floor(Math.min(job.amount, b.shieldedUsdc) * 1e6) / 1e6;
-      const res = await privacy.returnToMain({ connection, main: receiver(job.main), amountUsdc: gross, onSteps: sendDetail });
-      mark("sendSig", res.signatures.at(-1) ?? "done");
-      setJob({ arrived: poolExit(gross, useFunds.getState().terms).arrives });
+      // Whatever went into the pool from the Tinted wallet leaves it in parts at random times; money that was
+      // already in the pool goes back whole and at once.
+      const { parts, at } = current().parts
+        ? (current() as Required<Pick<Job, "parts" | "at">>)
+        : { parts: [job.amount], at: [Date.now()] };
+      let arrived = Number(current().marks.arrived ?? 0);
+      for (let i = 0; i < parts.length; i++) {
+        if (current().marks[`send${i}`]) continue;
+        if (Date.now() < at[i]) return holdUntil(at[i]);
+        const b = await fresh();
+        if (b.shieldedUsdc == null) throw new Error("The privacy pool could not be read. Try again.");
+        const last = i === parts.length - 1;
+        // The last part takes what is left of this cash out, so rounding never strands cents in the pool.
+        const want = last ? job.amount - parts.slice(0, -1).reduce((a, c) => a + c, 0) : parts[i];
+        const gross = Math.floor(Math.min(want, b.shieldedUsdc) * 1e6) / 1e6;
+        if (alreadyLeft(`spool${i}`, b.shieldedUsdc, want)) {
+          arrived += poolExit(want, useFunds.getState().terms).arrives;
+          mark("arrived", arrived);
+          mark(`send${i}`, Date.now());
+          continue;
+        }
+        mark(`spool${i}`, b.shieldedUsdc);
+        if (gross >= poolExit(0, useFunds.getState().terms).minimum) {
+          if (parts.length > 1) detail(`Part ${i + 1} of ${parts.length}`);
+          await privacy.returnToMain({ connection, main: receiver(job.main), amountUsdc: gross, onSteps: sendDetail });
+          arrived += poolExit(gross, useFunds.getState().terms).arrives;
+        }
+        mark("arrived", arrived);
+        mark(`send${i}`, Date.now());
+      }
+      setJob({ arrived });
       await fresh();
       return;
     }
   }
+}
+
+/**
+ * Splits the job's amount into parts and gives each a random time to leave the pool, counted from `from`. Funding
+ * also holds orders back until the first part may go, so an order cannot pull money out right after the deposit.
+ */
+function planExit(amount: number, from: number, funding: boolean): { parts: number[]; at: number[] } {
+  const terms = useFunds.getState().terms;
+  const n = exitParts(amount, terms);
+  const parts = splitAmount(amount, n, poolExit(0, terms).minimum);
+  const at = scheduleParts(from, parts.length, privacyLevel());
+  setJob({ parts, at });
+  if (funding) useMode.getState().setPoolReadyAt(at[0]);
+  return { parts, at };
+}
+
+/**
+ * True when a part already left the pool on an earlier try: the pool is down by about its size since the balance
+ * noted just before it. Keeps a continued job from sending the same part twice.
+ */
+function alreadyLeft(key: string, pool: number, part: number): boolean {
+  const before = current().marks[key];
+  return before != null && pool <= Number(before) - part + 0.01;
+}
+
+/** Parks the job in the pool until `until`; it continues by itself while this tab is open. */
+function holdUntil(until: number): "wait" {
+  setJob({ until });
+  return "wait";
 }
 
 let running = false;
@@ -586,8 +663,7 @@ export interface Plan {
 
 interface Ctx {
   privateMode: boolean;
-  waitBeforeMoving: boolean;
-  lastAddAt: number;
+  poolReadyAt: number;
   b: PrivacyBalances;
   terms: PrivacyTerms | null;
   trader: TraderAccount | null;
@@ -601,8 +677,7 @@ export function currentCtx(signer: TxSigner | null, address: string | null, main
   const f = useFunds.getState();
   return {
     privateMode: m.privateMode,
-    waitBeforeMoving: m.waitBeforeMoving,
-    lastAddAt: m.lastAddAt,
+    poolReadyAt: m.poolReadyAt,
     b: f.b,
     terms: f.terms,
     trader: useTrader.getState().account,
@@ -616,15 +691,15 @@ const usd = (v: number) => `${v.toLocaleString("en-US", { maximumFractionDigits:
 const time = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /**
- * What to take out of the pool so that `net` arrives: grossed up for the pool's fee, rounded up to whole
- * USDC (so withdrawals do not mirror an exact order size), at least the pool's minimum, at most what is there.
+ * What to take out of the pool so that `net` arrives: grossed up for the pool's fee, padded by a random few percent
+ * (so withdrawals do not mirror an exact order size), at least the pool's minimum, at most what is there.
  */
 function poolGross(net: number, ctx: Ctx): number | null {
   const pool = ctx.b.shieldedUsdc ?? 0;
   const f = ctx.terms?.fees;
   const min = ctx.terms?.minimums?.usdc ?? 0;
   const raw = f ? (net + f.withdrawFlatUsdc) / (1 - f.withdrawRate) : net;
-  let gross = Math.max(Math.ceil(raw + 1e-6), Math.ceil(min));
+  let gross = Math.max(padOrderTopUp(raw), Math.ceil(min));
   if (gross > pool) gross = Math.floor(pool * 100) / 100;
   const out = f ? gross * (1 - f.withdrawRate) - f.withdrawFlatUsdc : gross;
   return out + 1e-6 >= net && gross >= min ? gross : null;
@@ -646,9 +721,7 @@ function poolStep(gross: number, ctx: Ctx): PlanStep {
 }
 
 function waitProblem(ctx: Ctx): string | null {
-  if (!ctx.waitBeforeMoving) return null;
-  const until = ctx.lastAddAt + WAIT_MS;
-  return Date.now() < until ? `Funds wait in the pool until ${time(until)}` : null;
+  return Date.now() < ctx.poolReadyAt ? `Funds wait in the pool until ${time(ctx.poolReadyAt)}` : null;
 }
 
 /** Gets `need` USDC into the active wallet: from the pool first, then from Phoenix. */

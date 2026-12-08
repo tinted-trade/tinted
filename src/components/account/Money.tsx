@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useDesk, useMainSigner } from "@/lib/account";
+import { useDesk, useMainSigner, useMode } from "@/lib/account";
 import { fmtSize, fmtUsdc, shortAddr } from "@/lib/format";
 import {
   cashOutMax,
@@ -23,8 +23,11 @@ import { useTrader } from "@/lib/perps/trader";
 import { privacy } from "@/lib/privacy";
 import { Btn, Caps, Field, Progress, Row } from "../ui";
 
-/** Said once in each money sheet: the honest limit of the privacy pool. */
-export const LINK_NOTE = "Amounts and timing can still link the two wallets. Round amounts help.";
+/** Said once in each money sheet: when the money arrives, and why it takes a while. */
+function exitNote(extra: boolean, parts: number): string {
+  const when = extra ? (parts > 1 ? "in parts over a few hours" : "within a few hours") : parts > 1 ? "in parts over about an hour" : "within half an hour";
+  return `Arrives ${when}, so it does not line up with your deposit.`;
+}
 
 const usdc = (v: number) => `${fmtUsdc(v)} USDC`;
 const sol = (v: number) => `${Number(v.toFixed(3))} SOL`;
@@ -69,6 +72,7 @@ export function AddFunds() {
   const b = useFunds((s) => s.b);
   const target = usePathname()?.startsWith("/trade/predictions") ? "wallet" : "perps";
   const [amount, setAmount] = useState(prefill ? String(prefill) : "");
+  const extra = useMode((s) => s.extraPrivacy);
   const [busy, setBusy] = useState(false);
   useQuoteInputs();
 
@@ -80,6 +84,7 @@ export function AddFunds() {
 
   const amt = Number(amount) || 0;
   const q = quoteFund(amt, target);
+  const note = exitNote(extra, q.parts);
   const problem = !main ? "Connect your wallet" : q.problem;
 
   const start = async () => {
@@ -114,7 +119,7 @@ export function AddFunds() {
           }
         />
         <div className="mt-1.5 flex gap-3">
-          {[25, 50, 100, 250].map((v) => (
+          {[50, 100, 250, 500, 1000].map((v) => (
             <button key={v} onClick={() => setAmount(String(v))} className={`num text-[11px] transition-colors hover:text-text ${amt === v ? "text-text" : "text-faint"}`}>
               {v}
             </button>
@@ -133,7 +138,7 @@ export function AddFunds() {
       </Btn>
       <p className="text-[11px] leading-relaxed text-faint">
         {q.solAdd > 0 && "The SOL covers network fees. "}
-        {LINK_NOTE}
+        {note}
       </p>
     </div>
   );
@@ -150,6 +155,7 @@ export function CashOut() {
   const receiver = useReceiver();
   const [amount, setAmount] = useState("");
   const [touched, setTouched] = useState(false);
+  const extra = useMode((s) => s.extraPrivacy);
   const [busy, setBusy] = useState(false);
   useQuoteInputs();
   const max = cashOutMax();
@@ -163,6 +169,7 @@ export function CashOut() {
 
   const amt = Number(amount) || 0;
   const q = quoteCashOut(amt);
+  const note = exitNote(extra, q.parts);
   const problem = !receiver ? "Connect your wallet" : q.problem;
 
   const start = async () => {
@@ -211,7 +218,7 @@ export function CashOut() {
       <Btn tone="paper" size="lg" className="w-full" busy={busy} disabled={!!problem} onClick={start}>
         {problem ?? `Cash out ${fmtSize(amt, 2)} USDC`}
       </Btn>
-      <p className="text-[11px] leading-relaxed text-faint">{LINK_NOTE}</p>
+      {q.parts > 1 || amt - (useFunds.getState().b.shieldedUsdc ?? 0) > 1e-6 ? <p className="text-[11px] leading-relaxed text-faint">{note}</p> : null}
     </div>
   );
 }
@@ -274,7 +281,7 @@ export function JobView({ job }: { job: Job }) {
         title={title}
         sub={
           job.state === "waiting" && job.until
-            ? `Waits in the pool until ${clock(job.until)}, then continues by itself.`
+            ? `Next part leaves the pool at ${clock(job.until)}. Keep this tab open.`
             : interrupted
               ? "Paused. Continue where it stopped."
               : failed

@@ -20,12 +20,15 @@ interface ModeStore {
   /** Trade from the Tinted wallet (default). Off means the main wallet signs, an advanced setting. */
   privateMode: boolean;
   setPrivateMode(v: boolean): void;
-  /** Keep newly added USDC in the pool for a while before the terminal moves it out. Off by default. */
-  waitBeforeMoving: boolean;
-  setWaitBeforeMoving(v: boolean): void;
+  /** Waits of hours instead of minutes before money leaves the pool (see privacy/mix). Off by default. */
+  extraPrivacy: boolean;
+  setExtraPrivacy(v: boolean): void;
   /** When USDC was last added to the pool, in ms. */
   lastAddAt: number;
   setLastAddAt(v: number): void;
+  /** Before this time (ms) nothing leaves the pool for an order: the random wait after the last deposit. */
+  poolReadyAt: number;
+  setPoolReadyAt(v: number): void;
 }
 
 export const useMode = create<ModeStore>()(
@@ -33,10 +36,12 @@ export const useMode = create<ModeStore>()(
     (set) => ({
       privateMode: true,
       setPrivateMode: (v) => set({ privateMode: v }),
-      waitBeforeMoving: false,
-      setWaitBeforeMoving: (v) => set({ waitBeforeMoving: v }),
+      extraPrivacy: false,
+      setExtraPrivacy: (v) => set({ extraPrivacy: v }),
       lastAddAt: 0,
       setLastAddAt: (v) => set({ lastAddAt: v }),
+      poolReadyAt: 0,
+      setPoolReadyAt: (v) => set({ poolReadyAt: v }),
     }),
     { name: `${brand.storagePrefix}.mode` },
   ),
