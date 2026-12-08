@@ -118,6 +118,14 @@ export function fetchCandles(symbol: string, tf: Timeframe): Promise<Bar[]> {
   return p;
 }
 
+/** Up to a thousand bars that closed before `before` (ms), oldest first; empty when there is no more history. */
+export async function fetchOlderCandles(symbol: string, tf: Timeframe, before: number): Promise<Bar[]> {
+  const res = await fetch(`/api/perps/candles?symbol=${encodeURIComponent(symbol)}&tf=${tf}&before=${before}`);
+  if (!res.ok) throw new Error(`candles ${res.status}`);
+  const body = (await res.json()) as { bars?: Bar[] };
+  return (body.bars ?? []).filter((b) => b.time < before).sort((a, b) => a.time - b.time);
+}
+
 /** Start loading before anything asks, e.g. as soon as the terminal's first script runs. */
 export function prefetchCandles(symbol: string, tf: Timeframe) {
   fetchCandles(symbol, tf).catch(() => {});

@@ -41,9 +41,13 @@ const inflight = new Map<string, Promise<ServerBar[]>>();
 export const isTimeframe = (v: string): v is ServerTimeframe => (TIMEFRAMES as readonly string[]).includes(v);
 export const isSymbol = (v: string) => /^[A-Za-z0-9]{1,24}$/.test(v);
 
-async function upstream(symbol: string, tf: ServerTimeframe, timeoutMs: number): Promise<ServerBar[]> {
-  const now = Date.now();
-  const url = `${API}/v1/candles_v2/${encodeURIComponent(symbol)}?timeframe=${tf}&from=${now - TF_MS[tf] * BARS}&to=${now}&limit=1000&includePartial=true`;
+/** Bars per page when scrolling back in time. */
+export const OLDER_BARS = 1000;
+
+async function upstream(symbol: string, tf: ServerTimeframe, timeoutMs: number, before?: number): Promise<ServerBar[]> {
+  const to = before != null ? before - 1 : Date.now();
+  const from = to - TF_MS[tf] * (before != null ? OLDER_BARS : BARS);
+  const url = `${API}/v1/candles_v2/${encodeURIComponent(symbol)}?timeframe=${tf}&from=${from}&to=${to}&limit=${OLDER_BARS}&includePartial=${before == null}`;
   const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`phoenix candles ${res.status}`);
   const body = (await res.json()) as { bars?: ServerBar[] };
@@ -61,6 +65,21 @@ async function upstream(symbol: string, tf: ServerTimeframe, timeoutMs: number):
       volumeQuote: b.volumeQuote,
     }))
     .sort((a, b) => a.time - b.time);
+}
+
+const older = new Map<string, Promise<ServerBar[]>>();
+
+/** Up to OLDER_BARS bars that closed before `before` (ms). History does not change, so pages are kept. */
+export function getOlderCandles(symbol: string, tf: ServerTimeframe, before: number): Promise<ServerBar[]> {
+  const key = `${symbol}:${tf}:${before}`;
+  let p = older.get(key);
+  if (!p) {
+    if (older.size > 500) older.clear();
+    p = upstream(symbol, tf, 8_000, before).then((bars) => bars.filter((b) => b.time < before));
+    p.catch(() => older.delete(key));
+    older.set(key, p);
+  }
+  return p;
 }
 
 /** Candles for one market, at most a few seconds old; a stale copy if Phoenix is unavailable. */

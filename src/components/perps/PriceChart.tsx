@@ -14,7 +14,7 @@ import {
 } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 import { streams } from "@/lib/perps/client";
-import { cachedCandles, fetchCandles } from "@/lib/perps/candle-cache";
+import { cachedCandles, fetchCandles, fetchOlderCandles } from "@/lib/perps/candle-cache";
 import { consume } from "@/lib/perps/feeds";
 import { useMarkets } from "@/lib/perps/market-store";
 import { useTrader } from "@/lib/perps/trader";
@@ -95,6 +95,8 @@ export function PriceChart() {
   const volume = useRef<ISeriesApi<"Histogram"> | null>(null);
   const lines = useRef<IPriceLine[]>([]);
   const last = useRef<ReturnType<typeof toCandle> | null>(null);
+  // Every bar on the chart for the current market and timeframe, oldest first, history included.
+  const all = useRef<Bar[]>([]);
 
   useEffect(() => {
     if (!box.current) return;
@@ -160,12 +162,58 @@ export function PriceChart() {
       value: b.volumeQuote ?? 0,
       color: (b.markClose ?? b.close) >= (b.markOpen ?? b.open) ? c.upVol : c.downVol,
     });
-    const draw = (bars: Bar[]) => {
+    const draw = (fresh: Bar[]) => {
+      // Older history already loaded stays on the chart; the fresh copy wins from its first bar on.
+      const first = fresh[0]?.time ?? Infinity;
+      const bars = [...all.current.filter((b) => b.time < first), ...fresh];
+      all.current = bars;
       const data = bars.map(toCandle);
       series.setData(data);
       last.current = data.at(-1) ?? null;
       vol.setData(bars.map(volBar));
     };
+    all.current = [];
+
+    // Scrolling back loads older history, a page at a time, keeping the view where it is.
+    let loadingOlder = false;
+    let noMore = false;
+    const loadOlder = async () => {
+      const oldest = all.current[0]?.time;
+      if (loadingOlder || noMore || oldest == null) return;
+      loadingOlder = true;
+      try {
+        const older = await fetchOlderCandles(symbol, tf, oldest);
+        if (ac.signal.aborted || all.current[0]?.time !== oldest) return;
+        if (!older.length) {
+          noMore = true;
+          return;
+        }
+        const ts = chart.current?.timeScale();
+        const range = ts?.getVisibleLogicalRange();
+        const live = last.current;
+        const bars = [...older, ...all.current];
+        all.current = bars;
+        series.setData(bars.map(toCandle));
+        vol.setData(bars.map(volBar));
+        // Keep the forming bar the mark price or stream moved past the last fetched bar.
+        if (live && live.time >= toTime(bars[bars.length - 1].time)) {
+          try {
+            series.update(live);
+          } catch {
+            // out of order; the next update corrects it
+          }
+        }
+        if (ts && range) ts.setVisibleLogicalRange({ from: range.from + older.length, to: range.to + older.length });
+      } catch {
+        // try again on the next scroll
+      } finally {
+        loadingOlder = false;
+      }
+    };
+    const onRange = (range: { from: number; to: number } | null) => {
+      if (range && range.from < 60) loadOlder();
+    };
+    chart.current?.timeScale().subscribeVisibleLogicalRangeChange(onRange);
 
     // Draw at once from what is on hand (the page's own copy or the last visit), then freshen.
     const cached = cachedCandles(symbol, tf);
@@ -239,6 +287,7 @@ export function PriceChart() {
     return () => {
       ac.abort();
       clearInterval(poll);
+      chart.current?.timeScale().unsubscribeVisibleLogicalRangeChange(onRange);
     };
   }, [symbol, tf]);
 
