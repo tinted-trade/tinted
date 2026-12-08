@@ -100,8 +100,8 @@ node scripts/token/leaderboard.mjs            dry run: who gets what
 node scripts/token/leaderboard.mjs --send     owner only
 ```
 
-Anything worth less than $20 waits for a later run (`--min-usd` changes that). Keep about 0.02 SOL in the treasury for
-network fees; the keeper always leaves 0.01 SOL there.
+Every run claims everything there is and pays out everything owed, however small (`--min-usd` holds back amounts under
+a figure). Keep about 0.02 SOL of its own in the treasury for network fees; the keeper always leaves 0.01 SOL there.
 
 It never pays twice. `scripts/token/payouts.json` records every buyback and team payment, and the keeper only pays
 what the claims owe beyond that. With `--send` it goes step by step and stops at the first failure. Run the same

@@ -10,7 +10,7 @@
  *   node scripts/token/flight-fees.mjs --send
  *
  * Options:
- *   --min-usd <USD>          leave the fees where they are until they are worth this much (20)
+ *   --min-usd <USD>          leave the fees where they are until they are worth this much (0: withdraw everything)
  *   --amount <USDC>          withdraw this much instead of all that can be withdrawn
  *   --authority <address>    dry runs only: check another Flight builder's account, simulated as that builder
  *   --env-file, --rpc        as in launch.mjs
@@ -34,7 +34,7 @@ const PHOENIX_API = "https://perp-api.phoenix.trade";
 const send = flag("send");
 const other = option("authority");
 if (send && other) stop("--authority is for dry runs.");
-const minUsd = Number(option("min-usd") ?? 20);
+const minUsd = Number(option("min-usd") ?? 0);
 if (!(minUsd >= 0)) stop("--min-usd is an amount in USD, 0 or more.");
 const asked = option("amount") === undefined ? null : BigInt(Math.round(Number(option("amount")) * 1e6));
 if (asked !== null && !(asked > 0n)) stop("--amount is an amount of USDC above zero.");

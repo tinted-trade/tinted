@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useMarkets } from "@/lib/perps/market-store";
-import { useFavs, usePalette } from "@/lib/ui-store";
+import { type MarketSort, useFavs, useMarketSort, usePalette } from "@/lib/ui-store";
 import { fmtCompact, fmtPct, fmtPrice } from "@/lib/format";
 import { Chips, PaletteShell } from "../Palette";
 import { AssetIcon } from "../AssetIcon";
@@ -40,9 +40,18 @@ export function Star({ on, onClick }: { on: boolean; onClick: () => void }) {
   );
 }
 
+const SORTS: { value: MarketSort; label: string }[] = [
+  { value: "volume", label: "24h volume" },
+  { value: "gainers", label: "Top gainers" },
+  { value: "losers", label: "Top losers" },
+  { value: "movers", label: "Biggest moves" },
+  { value: "oi", label: "Open interest" },
+  { value: "name", label: "A to Z" },
+];
+
 const COLS = "grid-cols-[24px_minmax(0,1fr)_96px_72px] sm:grid-cols-[24px_minmax(0,1fr)_110px_76px_56px_84px]";
 
-/** Every Phoenix market, busiest first, favourites pinned on top. */
+/** Every Phoenix market, sorted as the trader picks (busiest first by default), favourites pinned on top. */
 export function MarketPalette() {
   const close = () => usePalette.getState().setOpen(false);
   const { markets, order, stats, selected, select } = useMarkets();
@@ -50,6 +59,7 @@ export function MarketPalette() {
   const [q, setQ] = useState("");
   const [group, setGroup] = useState("all");
   const [active, setActive] = useState(0);
+  const { sort, setSort } = useMarketSort();
 
   const groups = useMemo(
     () => GROUPS.filter((g) => g.id === "all" || order.some((s) => g.match(markets[s]?.assetClass ?? null))),
@@ -60,6 +70,32 @@ export function MarketPalette() {
     const needle = q.trim().toLowerCase();
     const g = GROUPS.find((x) => x.id === group) ?? GROUPS[0];
     const vol = (s: string) => stats[s]?.dayVolumeUsd ?? 0;
+    const chg = (s: string) => {
+      const st = stats[s];
+      return st && st.prevDayMarkPrice ? st.markPrice / st.prevDayMarkPrice - 1 : null;
+    };
+    // Markets without a 24h change go last when sorting by change.
+    const byChange = (a: string, b: string, f: (x: number) => number) => {
+      const ca = chg(a), cb = chg(b);
+      if (ca == null || cb == null) return ca == null ? (cb == null ? 0 : 1) : -1;
+      return f(cb) - f(ca);
+    };
+    const bySort = (a: string, b: string) => {
+      switch (sort) {
+        case "gainers":
+          return byChange(a, b, (x) => x);
+        case "losers":
+          return byChange(a, b, (x) => -x);
+        case "movers":
+          return byChange(a, b, Math.abs);
+        case "oi":
+          return (stats[b]?.openInterest ?? 0) * (stats[b]?.markPrice ?? 0) - (stats[a]?.openInterest ?? 0) * (stats[a]?.markPrice ?? 0);
+        case "name":
+          return a.localeCompare(b);
+        default:
+          return 0;
+      }
+    };
     return order
       .map((s) => markets[s])
       .filter((m) => m && g.match(m.assetClass))
@@ -73,9 +109,9 @@ export function MarketPalette() {
           const pb = b.symbol.toLowerCase().startsWith(needle) ? 1 : 0;
           if (pa !== pb) return pb - pa;
         }
-        return vol(b.symbol) - vol(a.symbol);
+        return bySort(a.symbol, b.symbol) || vol(b.symbol) - vol(a.symbol);
       });
-  }, [order, markets, stats, q, group, favs]);
+  }, [order, markets, stats, q, group, favs, sort]);
 
   const pick = (i: number) => {
     const m = rows[i];
@@ -97,23 +133,45 @@ export function MarketPalette() {
       onEnter={pick}
       onClose={close}
       filters={
-        <Chips
-          value={group}
-          onChange={(v) => {
-            setGroup(v);
-            setActive(0);
-          }}
-          options={groups.map((g) => ({ value: g.id, label: g.label }))}
-        />
+        <div className="flex flex-col gap-2">
+          <Chips
+            value={group}
+            onChange={(v) => {
+              setGroup(v);
+              setActive(0);
+            }}
+            options={groups.map((g) => ({ value: g.id, label: g.label }))}
+          />
+          <Chips
+            value={sort}
+            onChange={(v) => {
+              setSort(v);
+              setActive(0);
+            }}
+            options={SORTS}
+          />
+        </div>
       }
       header={
         <div className={`caps grid ${COLS} items-center gap-x-3 border-b border-line px-3 py-1.5`}>
           <span />
           <span>Market</span>
           <span className="text-right">Price</span>
-          <span className="text-right">24h</span>
+          <button
+            onClick={() => setSort(sort === "gainers" ? "losers" : "gainers")}
+            className={`caps text-right hover:text-text ${sort === "gainers" || sort === "losers" ? "text-text" : ""}`}
+            aria-label="Sort by 24h change"
+          >
+            24h{sort === "gainers" ? " ↓" : sort === "losers" ? " ↑" : ""}
+          </button>
           <span className="hidden text-right sm:block">Max</span>
-          <span className="hidden text-right sm:block">Volume</span>
+          <button
+            onClick={() => setSort("volume")}
+            className={`caps hidden text-right hover:text-text sm:block ${sort === "volume" ? "text-text" : ""}`}
+            aria-label="Sort by 24h volume"
+          >
+            Volume
+          </button>
         </div>
       }
       footer={order.length ? `${rows.length} ${rows.length === 1 ? "market" : "markets"} on Phoenix` : "Loading markets"}

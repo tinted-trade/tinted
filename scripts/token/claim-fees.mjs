@@ -8,7 +8,7 @@
  *   node scripts/token/claim-fees.mjs --modules <folder> --send
  *
  * Options:
- *   --min <SOL>          leave fees where they are until they are worth this much (0.01)
+ *   --min <SOL>          leave fees where they are until they are worth this much (0: claim everything)
  *   --payer launch       the launch wallet pays the network fee, for when the treasury holds no SOL
  *   --pool <address>     dry runs only: check another bonding curve pool, simulated as its own fee claimer
  *   --simulate-as <address>  dry runs only: another wallet pays the network fee in the simulation
@@ -39,7 +39,7 @@ const CLAIMS = join(HERE, "claims.json");
 const send = flag("send");
 const otherPool = option("pool");
 for (const name of ["pool", "simulate-as"]) if (send && option(name)) stop(`--${name} is for dry runs.`);
-const least = BigInt(Math.round(Number(option("min") ?? 0.01) * 1e9));
+const least = BigInt(Math.round(Number(option("min") ?? 0) * 1e9));
 const SOL = new PublicKey(SOL_MINT);
 const connection = connect(Connection);
 const dbc = new DynamicBondingCurveClient(connection, "confirmed");

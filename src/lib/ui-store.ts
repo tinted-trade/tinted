@@ -23,6 +23,12 @@ export const useFavs = create<{ favs: string[]; toggle(symbol: string): void }>(
   ),
 );
 
+/** How the market list is sorted, remembered between visits. */
+export type MarketSort = "volume" | "gainers" | "losers" | "movers" | "oi" | "name";
+export const useMarketSort = create<{ sort: MarketSort; setSort(sort: MarketSort): void }>()(
+  persist((set) => ({ sort: "volume", setSort: (sort) => set({ sort }) }), { name: `${brand.storagePrefix}.market-sort` }),
+);
+
 /** Cmd+K or Ctrl+K anywhere, and "/" outside text fields, open the palette. */
 export function usePaletteHotkey() {
   useEffect(() => {

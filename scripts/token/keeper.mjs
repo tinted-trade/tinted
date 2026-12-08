@@ -14,7 +14,7 @@
  *
  * Options:
  *   --team <address>         the team's wallet (default: TINTED_TEAM_ADDRESS in the wallet file)
- *   --min-usd <USD>          claim, buy or pay only what is worth at least this (20). Smaller amounts wait for a later run
+ *   --min-usd <USD>          buy or pay only what is worth at least this (0: everything). Claims always take everything
  *   --sol-price <USD>        use this SOL price instead of Jupiter's
  *   --slippage <bps>         passed to buy-and-burn.mjs (100)
  *   --clear-pending          drop a buyback that a stopped run left unresolved, once checked on an explorer
@@ -52,7 +52,7 @@ const BUYBACK_PARTS = 5n, TRADERS_PARTS = 5n, TEAM_PARTS = 14n, ALL_PARTS = 24n;
 
 const send = flag("send");
 for (const name of ["simulate-as", "sol-price", "pool"]) if (send && option(name)) stop(`--${name} is for dry runs.`);
-const minUsd = Number(option("min-usd") ?? 20);
+const minUsd = Number(option("min-usd") ?? 0);
 if (!(minUsd >= 0)) stop("--min-usd is an amount in USD, 0 or more.");
 let team;
 try {
@@ -284,7 +284,7 @@ try {
   console.log(send ? "Keeper: collecting and paying out Tinted's revenue" : "Keeper dry run: the plan and its simulations. Nothing is signed or sent.");
   console.log(`treasury  ${treasury.toBase58()}  ${solText(solHeld)} SOL, ${usdcText(usdcHeld)} USDC`);
   console.log(`team      ${team.toBase58()}`);
-  console.log(`rule      claim, buy or pay only from ${usd(minUsd)} (SOL at ${usd(price)}: ${solText(minLamports)} SOL)`);
+  console.log(`rule      claim everything, ${minUsd > 0 ? `buy or pay only from ${usd(minUsd)} (SOL at ${usd(price)}: ${solText(minLamports)} SOL)` : "pay out everything"}`);
   if (option("pool")) console.log(`check     the token steps run against the pool ${option("pool")} (a check of another pool)`);
   Object.assign(run, { treasury: treasury.toBase58(), solPrice: price, launched, otherPool: option("pool") ?? null });
   await settlePending();
@@ -296,7 +296,7 @@ try {
   else {
     const before = runLog("claim-fees").length;
     const claimsBefore = sum(readJson(CLAIMS, []), "lamports");
-    const code = await runScript("claim-fees.mjs", ["--min", solText(minLamports, 9), ...checks]);
+    const code = await runScript("claim-fees.mjs", ["--min", "0", ...checks]);
     // Sent: what arrived, from claims.json. A dry run: what the claim would bring.
     claimedNow = send ? sum(readJson(CLAIMS, []), "lamports") - claimsBefore : BigInt(lastRun("claim-fees", before)?.claimed ?? 0);
     run.steps.push({ step: "claim token fees", lamports: claimedNow.toString() });
@@ -306,7 +306,7 @@ try {
   // 2. The Flight builder fees.
   heading(2, "Flight builder fees");
   const flightBefore = runLog("flight-fees").length;
-  const flightCode = await runScript("flight-fees.mjs", ["--min-usd", String(minUsd)]);
+  const flightCode = await runScript("flight-fees.mjs", ["--min-usd", "0"]);
   const flight = lastRun("flight-fees", flightBefore);
   const withdrawn = BigInt(flight?.withdraw ?? 0);
   run.steps.push({ step: "withdraw Flight fees", usdc: withdrawn.toString(), signature: flight?.signature ?? null });
