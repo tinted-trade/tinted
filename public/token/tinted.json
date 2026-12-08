@@ -1,7 +1,7 @@
 {
   "name": "Tinted",
   "symbol": "TINTED",
-  "description": "Private trading on Solana. Every Tinted fee buys back and burns $TINTED.",
+  "description": "Trade perps and predictions from a private wallet",
   "image": "https://tinted.trade/token/tinted.png",
   "website": "https://tinted.trade",
   "twitter": "https://x.com/tintedtrade",
