@@ -1,5 +1,6 @@
 "use client";
 
+import { PublicKey } from "@solana/web3.js";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDesk, useMainSigner, useMode } from "@/lib/account";
@@ -39,7 +40,7 @@ function Speed({ now, onChange }: { now: boolean; onChange: (now: boolean) => vo
 
 /** Said once in each money sheet: when the money arrives, and why it takes a while. */
 function exitNote(extra: boolean, parts: number, now: boolean): string {
-  if (now) return "Arrives in about a minute. Amounts and timing can link the two wallets.";
+  if (now) return "Arrives in about a minute.";
   const when = extra ? (parts > 1 ? "in parts over a few hours" : "within a few hours") : parts > 1 ? "in parts over about an hour" : "within half an hour";
   return `Arrives ${when}, so it does not line up with your deposit.`;
 }
@@ -56,6 +57,15 @@ function useQuoteInputs() {
 }
 
 /** The main wallet money goes back to: the connected one, else the one that locks the Tinted wallet. */
+/** A Solana address someone typed or pasted. */
+function isAddress(v: string): boolean {
+  try {
+    return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v.trim()) && new PublicKey(v.trim()).toBase58() === v.trim();
+  } catch {
+    return false;
+  }
+}
+
 function useReceiver(): string | null {
   const main = useMainSigner();
   return main?.publicKey.toBase58() ?? privacy.desk.owner?.() ?? null;
@@ -168,7 +178,10 @@ export function AddFunds() {
 export function CashOut() {
   const job = useJob((s) => s.job);
   const main = useMainSigner();
-  const receiver = useReceiver();
+  const own = useReceiver();
+  const [other, setOther] = useState<string | null>(null);
+  const otherValid = other != null && isAddress(other) && other !== privacy.desk.address();
+  const receiver = other == null ? own : otherValid ? other.trim() : null;
   const [amount, setAmount] = useState("");
   const [touched, setTouched] = useState(false);
   const { extraPrivacy: extra, moveNow, setMoveNow } = useMode();
@@ -188,7 +201,7 @@ export function CashOut() {
   // Money already in the pool goes back at once; only what goes into the pool from the Tinted wallet waits.
   const viaPool = amt - (useFunds.getState().b.shieldedUsdc ?? 0) > 1e-6;
   const note = viaPool ? exitNote(extra, q.parts, moveNow) : "Arrives in about a minute.";
-  const problem = !receiver ? "Connect your wallet" : q.problem;
+  const problem = other != null && !otherValid ? (other.trim() ? "Not a Solana address" : "Enter an address") : !receiver ? "Connect your wallet" : q.problem;
 
   const start = async () => {
     if (!receiver) return;
@@ -205,7 +218,7 @@ export function CashOut() {
 
   return (
     <div className="w-full space-y-4 p-4 sm:w-[360px]">
-      <Head title="Cash out" sub={receiver ? `To your wallet ${shortAddr(receiver)}. No approval needed.` : "To your wallet. No approval needed."} />
+      <Head title="Cash out" sub="No approval needed." />
       <Field
         big
         label="Amount"
@@ -227,6 +240,26 @@ export function CashOut() {
           </button>
         }
       />
+      <div>
+        <div className="flex items-center justify-between text-[11px]">
+          <Caps className="text-faint">To</Caps>
+          <button className="text-muted transition-colors hover:text-text" onClick={() => setOther(other == null ? "" : null)}>
+            {other == null ? "Another address" : "Your wallet"}
+          </button>
+        </div>
+        {other == null ? (
+          <div className="mt-1 font-[family-name:var(--t-font-addr)] text-[12px] text-text">{own ? `Your wallet ${shortAddr(own)}` : "Your wallet"}</div>
+        ) : (
+          <input
+            autoFocus
+            value={other}
+            onChange={(e) => setOther(e.target.value)}
+            placeholder="Solana address"
+            spellCheck={false}
+            className="mt-1 h-9 w-full border-b border-line-strong bg-transparent font-[family-name:var(--t-font-addr)] text-[12px] outline-none placeholder:text-smoke focus:border-text"
+          />
+        )}
+      </div>
       {viaPool && <Speed now={moveNow} onChange={setMoveNow} />}
       {amt > 0 && (
         <div className="border-t border-line pt-2">

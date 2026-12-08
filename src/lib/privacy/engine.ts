@@ -223,6 +223,9 @@ async function guard<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Where wallets replaced by "New Tinted wallet" are kept, still encrypted. */
+const RETIRED_KEY = "tinted.desk.retired.v1";
+
 export const desk: DeskWalletApi = {
   state(): DeskWalletState {
     if (opened) return "unlocked";
@@ -265,6 +268,21 @@ export const desk: DeskWalletApi = {
     setOpened(null);
     forgetStored();
     if (address) window.localStorage.removeItem(ringKey(address));
+  },
+  retire: () => {
+    // Kept, still encrypted, so an old wallet can always be opened again from this browser's storage.
+    const stored = readStored();
+    if (stored) {
+      try {
+        const list = JSON.parse(window.localStorage.getItem(RETIRED_KEY) ?? "[]") as unknown[];
+        window.localStorage.setItem(RETIRED_KEY, JSON.stringify([...list, { ...stored, retiredAt: Date.now() }].slice(-20)));
+      } catch {
+        // storage full or damaged: refuse rather than lose the key
+        throw new PrivacyError("This browser could not keep a copy of the old wallet. Save a backup, then remove it instead.", "RETIRE_FAILED");
+      }
+    }
+    setOpened(null);
+    forgetStored();
   },
   subscribe: (listener) => {
     listeners.add(listener);

@@ -56,6 +56,8 @@ export interface DeskWalletApi {
   importEncrypted(backup: string, passphrase: string): Promise<string>;
   /** Removes the stored key from this browser. The UI asks the user first. */
   forget(): void;
+  /** Puts this wallet aside (kept encrypted in this browser) so a fresh one can be made. */
+  retire?(): void;
   /** Called on every state change (create, unlock, lock, forget). Returns an unsubscribe. */
   subscribe(listener: () => void): () => void;
 

@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useDesk, useMainSigner } from "@/lib/account";
 import { TINTED_WALLET_NOTE } from "@/lib/copy";
 import { explorerAddr } from "@/lib/format";
-import { copyBackup, ensureUnlocked, openMoney, useMoneyUi } from "@/lib/money-ui";
+import { clearJob, jobOpen, useJob, useTradingBalance } from "@/lib/funds";
+import { copyBackup, ensureUnlocked, getStarted, openMoney, useMoneyUi } from "@/lib/money-ui";
+import { usePredictionPositions } from "@/lib/portfolio";
 import { importWalletBackup, privacy } from "@/lib/privacy";
 import { cleanError, toast } from "@/lib/toasts";
 import { Btn, Caps } from "../ui";
@@ -129,7 +131,20 @@ export function WalletMenu({ onDone }: { onDone?: () => void }) {
   const desk = useDesk();
   const main = useMainSigner();
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmFresh, setConfirmFresh] = useState(false);
   const api = privacy.desk;
+  const balance = useTradingBalance();
+  const predictions = usePredictionPositions(desk.address);
+  const job = useJob((s) => s.job);
+  // A fresh wallet only once this one is empty, so nothing is left behind or has to move between the two.
+  const fresh =
+    desk.state !== "unlocked"
+      ? "Unlock first"
+      : jobOpen(job)
+        ? "Finish the open transfer first"
+        : balance.total >= 0.01 || (predictions?.length ?? 0) > 0
+          ? "Cash out first"
+          : null;
   const item = "flex w-full items-center justify-between px-4 py-2.5 text-left text-[12px] text-muted transition-colors hover:bg-panel2 hover:text-text";
 
   return (
@@ -176,6 +191,40 @@ export function WalletMenu({ onDone }: { onDone?: () => void }) {
             Unlock
           </button>
         )}
+        {api.retire &&
+          (!confirmFresh ? (
+            <button className={`${item} disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted`} disabled={!!fresh} onClick={() => setConfirmFresh(true)}>
+              New Tinted wallet
+              <span className="text-[10.5px] text-faint">{fresh ?? "No history"}</span>
+            </button>
+          ) : (
+            <div className="space-y-2 px-4 py-2.5">
+              <p className="text-[11.5px] leading-relaxed text-muted">Start over with a new Tinted wallet. This one stays saved in this browser.</p>
+              <div className="flex gap-2">
+                <Btn size="sm" tone="ghost" onClick={() => setConfirmFresh(false)}>
+                  Cancel
+                </Btn>
+                <Btn
+                  size="sm"
+                  tone="accent"
+                  onClick={async () => {
+                    try {
+                      api.retire!();
+                    } catch (e) {
+                      toast({ kind: "error", title: "Tinted wallet", body: cleanError((e as Error).message) });
+                      return;
+                    }
+                    clearJob();
+                    setConfirmFresh(false);
+                    onDone?.();
+                    await getStarted(main);
+                  }}
+                >
+                  New wallet
+                </Btn>
+              </div>
+            </div>
+          ))}
         {!confirmRemove ? (
           <button className={`${item} hover:!text-down`} onClick={() => setConfirmRemove(true)}>
             Remove from this browser
