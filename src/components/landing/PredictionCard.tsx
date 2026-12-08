@@ -22,7 +22,7 @@ const AMOUNT = 20;
 type Row = { title: string; yes: number; no: number };
 
 const SNAPSHOT: { title: string; closes: string; image: string | null; rows: Row[] } = {
-  title: "Fed Decision in January?",
+  title: "Fed decision in January?",
   image: "https://polymarket-upload.s3.us-east-2.amazonaws.com/fed-decision-in-september-762-c4RyWuxRPo1L.jpg",
   closes: "2027-01-27T23:59:00Z",
   rows: [

@@ -195,7 +195,7 @@ export function createDesk(lock: Lock): Promise<Opened> {
 /** Decrypts a record. Does not store anything. */
 export async function openDesk(stored: StoredDesk, lock: Lock): Promise<Opened> {
   if (lock.kind !== stored.lock) {
-    throw new VaultError(stored.lock === "wallet" ? "This desk is unlocked with your wallet, not a passphrase." : "This desk is unlocked with its passphrase.", "WRONG_LOCK");
+    throw new VaultError(stored.lock === "wallet" ? "This Tinted wallet opens with a signature from your wallet, not a passphrase." : "This Tinted wallet opens with its passphrase.", "WRONG_LOCK");
   }
   const key = await keyFor(lock, unb64(stored.salt), stored.owner);
   let seed: Uint8Array;
@@ -208,7 +208,7 @@ export async function openDesk(stored: StoredDesk, lock: Lock): Promise<Opened> 
   if (desk.keypair.publicKey.toBase58() !== stored.address) {
     seed.fill(0);
     wipeKeypair(desk.keypair);
-    throw new VaultError("The stored desk is damaged.", "DAMAGED");
+    throw new VaultError("The saved Tinted wallet is damaged.", "DAMAGED");
   }
   return desk;
 }

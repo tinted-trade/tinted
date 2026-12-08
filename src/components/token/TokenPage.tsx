@@ -35,14 +35,16 @@ function SpecCard() {
           <dt>Chain</dt>
           <dd>
             <PartnerMark id="solana" size={14} />
-            {token.chain}
+            <span>{token.chain}</span>
           </dd>
         </div>
         <div>
           <dt>Trades on</dt>
           <dd>
             <PartnerMark id="meteora" size={15} />
-            {token.venue.name}, {token.venue.product}
+            <span>
+              {token.venue.name}, {token.venue.product}
+            </span>
           </dd>
         </div>
         <div>
@@ -95,7 +97,7 @@ function SpecCard() {
 const STEPS = [
   {
     title: "Fees collect",
-    text: "From perps, predictions and token trades.",
+    text: "All perps and predictions fees, plus 0.5% of token volume.",
     icon: (
       <span className="tk-step-icons">
         <PartnerMark id="phoenix" size={18} />
@@ -249,7 +251,7 @@ export function TokenPage() {
 
       <SiteFooter page="token">
         <p className="l-footer-line">
-          {token.symbol} is not an investment product offered by {brand.name}. Fees and splits as set at launch.
+          {token.symbol} is not an investment product offered by {brand.name}. Fees and splits as shown on this page.
         </p>
       </SiteFooter>
     </div>

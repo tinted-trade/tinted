@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     site: brand.x.handle,
+    creator: brand.x.handle,
     title: `Trade | ${brand.name}`,
     description: brand.description,
     images: ["/brand/og-trade.png"],
@@ -38,6 +39,7 @@ async function seed(): Promise<CandleSeed | null> {
 export default async function TradeLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <h1 className="sr-only">{brand.name} terminal</h1>
       <ClientApp seed={await seed()} />
       {children}
     </>

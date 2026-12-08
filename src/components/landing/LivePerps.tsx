@@ -96,11 +96,11 @@ export function LivePerps() {
 
       <dl className="lp-stats">
         <div>
-          <dt>Funding, 1h</dt>
+          <dt>Funding 1h</dt>
           <dd className="tnum">{stat ? `${stat.fundingRate.toFixed(4)}%` : ""}</dd>
         </div>
         <div>
-          <dt>Volume, 24h</dt>
+          <dt>24h volume</dt>
           <dd className="tnum">{stat ? compactUsd(stat.dayVolumeUsd) : ""}</dd>
         </div>
         <div>
@@ -208,7 +208,22 @@ export function LiveMarketList({ limit = 6 }: { limit?: number }) {
  * screen readers. Each price flashes green or red for a moment when it moves.
  * A click opens that market in the terminal.
  */
-export function LiveTape({ limit = 16 }: { limit?: number }) {
+/** Starts the market feeds on pages without the live card (the card starts them on the home page). */
+function FeedRunner() {
+  useMarketFeeds();
+  return null;
+}
+
+export function LiveTape({ limit = 16, feed = false }: { limit?: number; feed?: boolean }) {
+  return (
+    <>
+      {feed && <FeedRunner />}
+      <TapeRows limit={limit} />
+    </>
+  );
+}
+
+function TapeRows({ limit }: { limit: number }) {
   const select = useMarkets((s) => s.select);
   const order = useMarkets((s) => s.order);
   const stats = useMarkets((s) => s.stats);

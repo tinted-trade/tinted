@@ -169,7 +169,7 @@ export class PredictionsError extends Error {
 }
 
 const READABLE: Record<string, string> = {
-  unsupported_region: "Prediction market buys are not available from this region (Jupiter blocks the US, South Korea and Australia).",
+  unsupported_region: "Prediction buys are not available in your region.",
   kalshi_buys_disabled: "This market no longer takes new buys.",
   simulation_failed_unknown: "Jupiter could not build this order for this wallet. Check that it holds enough USDC and a little SOL.",
 };

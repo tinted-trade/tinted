@@ -163,13 +163,18 @@
 
 .tk-spec-rows dt {
   color: var(--t-muted);
+  flex: none;
+  white-space: nowrap;
 }
 
 .tk-spec-rows dd {
   margin: 0;
+  padding-block: 8px;
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
   text-align: right;
 }
 

@@ -379,7 +379,7 @@ export function explain(e: unknown, fallback: string): CashError {
   const message = typeof err?.message === "string" ? err.message : String(e);
   const signature = typeof err?.signature === "string" ? err.signature : undefined;
   if (err?.code === "TRANSACTION_STATUS_UNKNOWN") {
-    return new CashError("Sent, but Solana has not confirmed it yet. Check the transaction and your private balance before you try again.", "STATUS_UNKNOWN", signature);
+    return new CashError("Sent, but Solana has not confirmed it yet. Check the transaction and the privacy pool before you try again.", "STATUS_UNKNOWN", signature);
   }
   if (err?.code === "TRANSACTION_FAILED") return new CashError("Solana rejected the transaction. Nothing moved.", "TRANSACTION_FAILED", signature);
   if (/user rejected|rejected the request|declined|cancel/i.test(message)) return new CashError("You declined in your wallet. Nothing was sent.", "CANCELLED");
@@ -393,7 +393,7 @@ export function explain(e: unknown, fallback: string): CashError {
   if (/0\.002 SOL/.test(message)) return new CashError("The paying wallet needs at least 0.002 SOL for network fees.", "NO_SOL");
   const limit = /Don't deposit more than ([\d.]+)/.exec(message);
   if (limit) return new CashError(`Privacy Cash takes at most ${limit[1]} per deposit.`, "OVER_LIMIT");
-  if (/no balance|Need at least 1 unspent UTXO/i.test(message)) return new CashError("There is nothing in the private balance yet.", "NO_PRIVATE_BALANCE");
+  if (/no balance|Need at least 1 unspent UTXO/i.test(message)) return new CashError("There is nothing in the privacy pool yet.", "NO_PRIVATE_BALANCE");
   if (/withdraw amount too low/i.test(message)) return new CashError("This amount does not cover the withdrawal fee.", "TOO_SMALL");
   if (/Failed to fetch|NetworkError|fetch failed|Relay request failed|Merkle/i.test(message)) {
     return new CashError("Privacy Cash could not be reached. Nothing was sent.", "RELAYER_DOWN", signature);

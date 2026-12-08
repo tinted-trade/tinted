@@ -333,7 +333,7 @@ const FUND_LABELS: Record<string, string> = {
 };
 const CASH_LABELS: Record<string, string> = {
   phoenix: "Withdraw from Phoenix",
-  pool: "Into the privacy pool",
+  pool: "Move into the privacy pool",
   send: "Send to your wallet",
 };
 

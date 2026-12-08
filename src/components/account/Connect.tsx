@@ -52,7 +52,7 @@ export function ConnectList({ onDone }: { onDone?: () => void }) {
     <div className="w-full p-1 sm:w-[280px]">
       <div className="px-3 pb-1 pt-2.5">
         <div className="display text-[19px] leading-tight">Connect wallet</div>
-        <p className="mt-1 text-[11.5px] text-muted">The wallet you fund from. It never trades.</p>
+        <p className="mt-1 text-[11.5px] text-muted">The wallet you fund from.</p>
       </div>
       <div className="mt-1">
         {installed.map((w) => (

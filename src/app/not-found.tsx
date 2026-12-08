@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@/brand";
 import { Wordmark } from "@/components/landing/Logo";
 import "@/components/landing/landing.css";
+
+export const metadata: Metadata = { title: `Page not found | ${brand.name}`, alternates: { canonical: null }, robots: { index: false } };
 
 /** Unknown addresses: the site's own 404, with one way home. */
 export default function NotFound() {

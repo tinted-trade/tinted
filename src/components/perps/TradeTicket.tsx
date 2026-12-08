@@ -189,12 +189,12 @@ export function TradeTicket() {
     const o = input();
     if (!o || !account.signer) return;
     setBusy(true);
-    const verb = `${sideWord} ${fmtSize(o.quantity, meta?.sizeDecimals)} ${meta?.symbol}`;
+    const verb = `${sideWord.toLowerCase()} ${fmtSize(o.quantity, meta?.sizeDecimals)} ${meta?.symbol}`;
     const ok = await runPlan(
       [
         ...plan.steps,
         {
-          label: `Placing ${verb.toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}`,
+          label: `Placing ${verb}`,
           run: async () => {
             await sendInstructions(getConnection(), account.signer!, await buildOrder(o));
             noteRouted(o.authority);
@@ -338,7 +338,7 @@ export function TradeTicket() {
             label="Size"
             value={t.size}
             onChange={(v) => t.set({ size: v })}
-            right={<span className="num">{fmtUsdc(bal.free)} USDC</span>}
+            right={<span className="num"><span className="text-faint">Available</span> {fmtUsdc(bal.free)} USDC</span>}
             suffix={
               <button
                 className="rounded-xs border border-line px-1.5 py-0.5 text-[11px] text-text transition-colors hover:border-line-strong max-md:min-h-11 max-md:px-3 max-md:text-[12px]"

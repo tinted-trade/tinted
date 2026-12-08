@@ -264,7 +264,7 @@ async function predictions(wallet: string, from: number, to: number, src: Source
 /* ---------------------------------------------------------------------------------------------------- */
 
 /** Standings of the week starting `start` (a Monday from weekStart). Reads up to now for the running week. */
-export async function computeWeek(src: Sources, start: number): Promise<WeekResult> {
+export async function computeWeek(src: Sources, start: number, opts: { skipFailed?: boolean } = {}): Promise<WeekResult> {
   const end = weekEnd(start);
   const until = Math.min(end, Date.now());
   const [who, routedSigs, predFees] = await Promise.all([
@@ -274,7 +274,11 @@ export async function computeWeek(src: Sources, start: number): Promise<WeekResu
   ]);
   const routed = new Set(routedSigs.map((s) => s.signature));
   const wallets = [...who].filter(([, m]) => m.joined).map(([w]) => w);
-  const rows = await inBatches(wallets, 3, (wallet) => scoreWallet(src, wallet, start, until, routed, predFees.get(wallet) ?? 0));
+  // The page skips a wallet whose history could not be read rather than failing the whole board; payouts never do.
+  const rows = await inBatches(wallets, 3, (wallet) => {
+    const row = scoreWallet(src, wallet, start, until, routed, predFees.get(wallet) ?? 0);
+    return opts.skipFailed ? row.catch(() => null) : row;
+  });
   const standings = rows.filter((r): r is Standing => !!r).sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.pnl - a.pnl);
   return { week: weekId(start), start, end, standings, members: wallets, at: Date.now() };
 }

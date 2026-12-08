@@ -634,7 +634,7 @@ async function withdrawToDesk({ connection, main, amountUsdc, amountSol, onSteps
   const usdc = numberToUnits(amountUsdc, 6);
   const heldUsdc = shieldedOf(r, USDC);
   const heldSol = shieldedOf(r, SOL);
-  if (usdc > heldUsdc) throw new PrivacyError("Not enough USDC in the desk's private balance for this amount.", "INSUFFICIENT_SHIELDED");
+  if (usdc > heldUsdc) throw new PrivacyError("Not enough USDC in the privacy pool for this amount.", "INSUFFICIENT_SHIELDED");
   const deskAt = desk.keypair.publicKey;
   let deskSol = (await publicUnits(connection, deskAt, SOL)) ?? 0n;
   let sol = amountSol === undefined ? (deskSol < LOW_SOL ? heldSol : 0n) : numberToUnits(amountSol, 9);
@@ -687,7 +687,7 @@ async function returnToMain({ connection, main, amountUsdc, onSteps }: PrivacyAc
     if (deskSol < SELF_PAY) throw new PrivacyError("The desk wallet needs a little SOL to pay the network fee.", "DESK_NEEDS_SOL");
   }
 
-  const labels = [...(missing > 0n ? ["Move desk USDC into its private balance"] : []), "Withdraw to your wallet"];
+  const labels = [...(missing > 0n ? ["Move USDC into the privacy pool"] : []), "Withdraw to your wallet"];
   const steps = new Steps(labels, onSteps);
   const signatures: string[] = [];
   let i = 0;

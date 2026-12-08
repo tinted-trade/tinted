@@ -39,7 +39,7 @@ export function PredictionLedger() {
         )}
       </div>
       {!active.address ? (
-        <Empty>{active.mode === "desk" ? "Set up your Tinted wallet to trade." : "Connect a wallet to see your predictions."}</Empty>
+        <Empty>{active.mode === "desk" ? "Create your Tinted wallet to trade." : "Connect a wallet to see your predictions."}</Empty>
       ) : !rows ? (
         <Empty>Loading</Empty>
       ) : rows.length === 0 ? (

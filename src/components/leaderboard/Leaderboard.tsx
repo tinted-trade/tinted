@@ -2,7 +2,7 @@
 
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { useCallback, useEffect, useState } from "react";
-import { useActiveAccount, useMode } from "@/lib/account";
+import { useActiveAccount, useDesk, useMode } from "@/lib/account";
 import { explorerTx, fmtSignedUsd, fmtUsd, shortAddr } from "@/lib/format";
 import { JOIN_MEMO, LEAVE_MEMO, MEMO_PROGRAM, REGISTRY, RULES, type Standing, type WeekResult } from "@/lib/leaderboard";
 import { getConnection } from "@/lib/solana/connection";
@@ -21,7 +21,7 @@ type PaidWeek = {
 type Board = { current: WeekResult; weeks: PaidWeek[]; reserveLamports: string };
 
 const sol = (lamports: string | number) => `${(Number(lamports) / 1e9).toLocaleString("en-US", { maximumFractionDigits: 4 })} SOL`;
-const day = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const day = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { month: "short", day: "numeric", timeZone: "UTC" });
 
 function useBoard() {
   const [board, setBoard] = useState<Board | null>(null);
@@ -56,6 +56,7 @@ export function Leaderboard() {
   const { board, error, load } = useBoard();
   const active = useActiveAccount();
   const privateMode = useMode((s) => s.privateMode);
+  const hasDesk = !!useDesk().address;
   const [busy, setBusy] = useState(false);
   // What this browser just sent, until the next read of the chain shows it.
   const [sent, setSent] = useState<boolean | null>(null);
@@ -63,7 +64,11 @@ export function Leaderboard() {
   const me = privateMode ? active.address : null;
   const listed = board && me ? board.current.members.includes(me) : false;
   const joined = sent ?? listed;
-  useEffect(() => setSent(null), [board, me]);
+  // Keep what was just sent until the chain shows it (the board can lag by a few minutes), and forget it on a wallet change.
+  useEffect(() => {
+    if (sent !== null && listed === sent) setSent(null);
+  }, [listed, sent]);
+  useEffect(() => setSent(null), [me]);
 
   const toggle = async () => {
     if (!active.signer) return;
@@ -90,9 +95,9 @@ export function Leaderboard() {
         <section className="grid gap-8 border-b border-line pb-9 pt-8 md:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-16">
           <div className="min-w-0">
             <Caps>Leaderboard</Caps>
-            <h1 className="display mt-3 text-[34px] leading-[1.02] md:text-[48px]">The week&apos;s top traders share 0.5% of $TINTED volume.</h1>
+            <h1 className="display mt-3 text-[34px] leading-[1.02] md:text-[48px]">The week’s top traders share 0.5% of $TINTED volume.</h1>
             <p className="mt-4 max-w-[560px] text-[13px] leading-relaxed text-muted">
-              Paid in SOL to your Tinted wallet every Monday. Ranked by P&amp;L after fees, from at least {RULES.minTrades} trades. A payout is never more than {RULES.capMultiple} times
+              Paid in SOL to your Tinted wallet every Monday. Ranked by P&amp;L after fees, from at least {RULES.minTrades} trades and {fmtUsd(RULES.minFeesUsd)} in Tinted fees. A payout is never more than {RULES.capMultiple} times
               the fees you paid on Tinted that week.
             </p>
           </div>
@@ -105,7 +110,7 @@ export function Leaderboard() {
               )}
               {pot > 0n && <Figure label="Pot">{sol(pot.toString())}</Figure>}
             </div>
-            <Join me={me} joined={joined} busy={busy} canSign={!!active.signer} need={active.need} privateMode={privateMode} onToggle={toggle} mine={mine} />
+            <Join me={me} joined={joined} busy={busy} canSign={!!active.signer} need={active.need} privateMode={privateMode} hasDesk={hasDesk} onToggle={toggle} mine={mine} />
           </div>
         </section>
 
@@ -170,11 +175,13 @@ function Join(props: {
   canSign: boolean;
   need: string | null;
   privateMode: boolean;
+  hasDesk: boolean;
   onToggle: () => void;
   mine: Standing | undefined;
 }) {
-  const { me, joined, busy, canSign, need, privateMode, onToggle, mine } = props;
-  if (!privateMode || !me) return <p className="text-[12.5px] text-muted">Set up your Tinted wallet to join.</p>;
+  const { me, joined, busy, canSign, need, privateMode, hasDesk, onToggle, mine } = props;
+  if (!privateMode && hasDesk) return <p className="text-[12.5px] text-muted">Switch to your Tinted wallet in Settings to join.</p>;
+  if (!me) return <p className="text-[12.5px] text-muted">Create your Tinted wallet to join.</p>;
   const reason = need === "unlock-desk" ? "Unlock your Tinted wallet to join." : !canSign ? "Unlock your Tinted wallet to join." : null;
   return (
     <div className="flex flex-col gap-2">
@@ -182,7 +189,7 @@ function Join(props: {
         <Btn tone={joined ? "default" : "accent"} size="lg" busy={busy} disabled={!canSign} onClick={onToggle}>
           {joined ? "Leave" : "Join the leaderboard"}
         </Btn>
-        {joined && <span className="text-[12.5px] text-muted">You&apos;re on it as {shortAddr(me)}.</span>}
+        {joined && <span className="text-[12.5px] text-muted">You’re on it as {shortAddr(me)}.</span>}
       </div>
       {reason && !joined && <p className="text-[12px] text-faint">{reason}</p>}
       {joined && mine && !mine.eligible && (

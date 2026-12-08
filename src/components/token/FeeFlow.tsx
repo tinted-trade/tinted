@@ -215,7 +215,7 @@ function DestCard({ id, compact }: { id: Dst; compact?: boolean }) {
         head={<PodiumMark />}
         name="Top traders"
         value={bpsLabel(fee.tradersBps)}
-        sub="of token volume, in SOL"
+        sub="of $TINTED volume, in SOL"
       />
     );
   if (id === "meteora")
@@ -227,7 +227,7 @@ function DestCard({ id, compact }: { id: Dst; compact?: boolean }) {
       head={<TokenMark size={18} tone="faint" />}
       name="Team"
       value={bpsLabel(fee.teamBps)}
-      sub="of token volume only"
+      sub="of $TINTED volume only"
     />
   );
 }

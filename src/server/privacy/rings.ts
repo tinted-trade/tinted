@@ -22,7 +22,7 @@ import { Refusal, scrub } from "../guard";
 const NO_STORE = { "cache-control": "no-store" };
 
 const NO_KEY =
-  "Privacy Rings needs a Helius API key on the server. Set HELIUS_API_KEY (a free key from dashboard.helius.dev works) and restart. Shielding still works without it; withdrawals and private balances do not.";
+  "Not available right now.";
 
 const heliusKey = () => process.env.HELIUS_API_KEY?.trim() || null;
 

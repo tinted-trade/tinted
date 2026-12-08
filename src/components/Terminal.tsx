@@ -112,7 +112,7 @@ function PhonePerps() {
           title={
             <>
               <AssetIcon symbol={symbol} size={18} />
-              {symbol} perpetual
+              {symbol}-PERP
             </>
           }
         >

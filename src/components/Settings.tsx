@@ -37,7 +37,7 @@ export function Settings({ wallet }: { wallet?: boolean }) {
             <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
               <div className="flex-1">
                 <div className="text-[12px]">Extra privacy</div>
-                <div className="mt-0.5 text-[11px] text-faint">Money leaves the pool over a few hours instead of about an hour.</div>
+                <div className="mt-0.5 text-[11px] text-faint">Money leaves the pool over a few hours instead of within the hour.</div>
               </div>
               <Toggle on={extraPrivacy} onChange={setExtraPrivacy} label="Extra privacy" />
             </label>
@@ -49,7 +49,7 @@ export function Settings({ wallet }: { wallet?: boolean }) {
               <Toggle on={!privateMode} onChange={(v) => setPrivateMode(!v)} label="Trade from your own wallet" />
             </label>
             <a href="/#how" className="block px-4 py-3 text-[12px] text-muted transition-colors hover:text-text">
-              How privacy works
+              How it works
             </a>
           </div>
         </Sheet>

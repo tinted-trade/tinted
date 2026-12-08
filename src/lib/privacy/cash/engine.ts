@@ -239,10 +239,10 @@ function underLimit(terms: core.Terms, token: core.Token, units: bigint) {
 /** Checks a withdrawal of `gross` against the private balance and the relayer's minimum. */
 function canWithdraw(terms: core.Terms, token: core.Token, gross: bigint, n: core.Notes): core.Quote {
   const q = core.quoteWithdrawal(terms, token, gross);
-  if (gross > n.total) throw new PrivacyError(`Not enough ${token.toUpperCase()} in the private balance for this amount.`, "INSUFFICIENT_SHIELDED");
+  if (gross > n.total) throw new PrivacyError(`Not enough ${token.toUpperCase()} in the privacy pool for this amount.`, "INSUFFICIENT_SHIELDED");
   if (!q.ok) throw new PrivacyError(`Take out at least ${text(token, q.minimumGross)}. Less would not cover the relayer's fee and minimum.`, "UNDER_MINIMUM");
   if (gross > n.largestTwo) {
-    throw new PrivacyError(`Your private balance sits in several notes, and one withdrawal can use two. Take out ${text(token, n.largestTwo)} or less first.`, "SPLIT_NOTES");
+    throw new PrivacyError(`Your ${token.toUpperCase()} in the privacy pool sits in several notes, and one withdrawal can use two. Take out ${text(token, n.largestTwo)} or less first.`, "SPLIT_NOTES");
   }
   return q;
 }

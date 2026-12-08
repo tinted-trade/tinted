@@ -22,6 +22,8 @@ import {
 import { backToOrder, ensureUnlocked, useMoneyUi } from "@/lib/money-ui";
 import { useTrader } from "@/lib/perps/trader";
 import { privacy } from "@/lib/privacy";
+import { getConnection } from "@/lib/solana/connection";
+import { toast } from "@/lib/toasts";
 import { Btn, Caps, Field, Progress, Row, Seg } from "../ui";
 
 /** Now: at once and whole. Private: spread out over time (see privacy/mix). */
@@ -56,7 +58,6 @@ function useQuoteInputs() {
   useTrader((s) => s.account);
 }
 
-/** The main wallet money goes back to: the connected one, else the one that locks the Tinted wallet. */
 /** A Solana address someone typed or pasted. */
 function isAddress(v: string): boolean {
   try {
@@ -66,6 +67,18 @@ function isAddress(v: string): boolean {
   }
 }
 
+const TOKEN_PROGRAMS = new Set(["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"]);
+
+/** Why `address` cannot receive a cash out: a token account, a mint or a program. Null when it looks like a wallet. */
+async function receiverProblem(address: string): Promise<string | null> {
+  const info = await getConnection().getAccountInfo(new PublicKey(address));
+  if (!info) return null;
+  if (TOKEN_PROGRAMS.has(info.owner.toBase58())) return "That's a token account. Paste the wallet address instead.";
+  if (info.executable) return "That's a program. Paste a wallet address instead.";
+  return null;
+}
+
+/** The main wallet money goes back to: the connected one, else the one that locks the Tinted wallet. */
 function useReceiver(): string | null {
   const main = useMainSigner();
   return main?.publicKey.toBase58() ?? privacy.desk.owner?.() ?? null;
@@ -180,8 +193,11 @@ export function CashOut() {
   const main = useMainSigner();
   const own = useReceiver();
   const [other, setOther] = useState<string | null>(null);
-  const otherValid = other != null && isAddress(other) && other !== privacy.desk.address();
+  const ownDesk = other != null && other.trim() === privacy.desk.address();
+  const otherValid = other != null && isAddress(other) && !ownDesk;
   const receiver = other == null ? own : otherValid ? other.trim() : null;
+  // Set when the pasted address turns out to be a token account, a mint or a program.
+  const [refused, setRefused] = useState<{ to: string; text: string } | null>(null);
   const [amount, setAmount] = useState("");
   const [touched, setTouched] = useState(false);
   const { extraPrivacy: extra, moveNow, setMoveNow } = useMode();
@@ -201,11 +217,37 @@ export function CashOut() {
   // Money already in the pool goes back at once; only what goes into the pool from the Tinted wallet waits.
   const viaPool = amt - (useFunds.getState().b.shieldedUsdc ?? 0) > 1e-6;
   const note = viaPool ? exitNote(extra, q.parts, moveNow) : "Arrives in about a minute.";
-  const problem = other != null && !otherValid ? (other.trim() ? "Not a Solana address" : "Enter an address") : !receiver ? "Connect your wallet" : q.problem;
+  const problem =
+    other != null && !otherValid
+      ? ownDesk
+        ? "That's your Tinted wallet"
+        : other.trim()
+          ? "Not a Solana address"
+          : "Enter an address"
+      : refused && refused.to === receiver
+        ? refused.text
+        : !receiver
+          ? "Connect your wallet"
+          : q.problem;
 
   const start = async () => {
     if (!receiver) return;
     setBusy(true);
+    if (other != null) {
+      let text: string | null;
+      try {
+        text = await receiverProblem(receiver);
+      } catch {
+        toast({ kind: "error", title: "Cash out", body: "Could not check that address. Try again." });
+        setBusy(false);
+        return;
+      }
+      if (text) {
+        setRefused({ to: receiver, text });
+        setBusy(false);
+        return;
+      }
+    }
     const go = async () => {
       const address = privacy.desk.address();
       if (!address) return;
@@ -282,11 +324,14 @@ export function CashOut() {
 /** One view for a job from start to finish: steps, then the result. Survives closing the sheet and reloading. */
 export function JobView({ job }: { job: Job }) {
   const main = useMainSigner();
+  const desk = useDesk();
   const close = useMoneyUi((s) => s.close);
   const [busy, setBusy] = useState(false);
   const fund = job.kind === "fund";
   const failed = job.steps.find((s) => s.status === "error");
   const interrupted = job.state === "stopped" && !failed;
+  // A waiting job only continues while the Tinted wallet is open, so after a reload it needs an unlock.
+  const waitingLocked = job.state === "waiting" && desk.state !== "unlocked";
 
   const resume = async () => {
     setBusy(true);
@@ -332,12 +377,16 @@ export function JobView({ job }: { job: Job }) {
       <Head
         title={title}
         sub={
-          job.state === "waiting" && job.until
+          waitingLocked
+            ? job.until
+              ? `Next part leaves the pool at ${clock(job.until)}. Unlock to continue.`
+              : "Unlock to continue."
+            : job.state === "waiting" && job.until
             ? `Next part leaves the pool at ${clock(job.until)}. Keep this tab open.`
             : interrupted
               ? "Paused. Continue where it stopped."
               : failed
-                ? "Stopped. Nothing is lost: continue where it stopped."
+                ? "Stopped partway. Your funds are safe. Continue to finish."
                 : fund
                   ? "Keep this tab open. You can close this panel."
                   : "No approval needed. Keep this tab open."
@@ -353,6 +402,11 @@ export function JobView({ job }: { job: Job }) {
             {failed ? "Try again" : "Continue"}
           </Btn>
         </div>
+      )}
+      {waitingLocked && (
+        <Btn tone="accent" size="lg" className="w-full" busy={busy} onClick={resume}>
+          Unlock to continue
+        </Btn>
       )}
       {job.state === "running" && <Caps className="block text-faint">Step {job.steps.findIndex((s) => s.status === "active") + 1} of {job.steps.length}</Caps>}
     </div>

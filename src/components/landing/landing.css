@@ -1531,8 +1531,17 @@ li.mf-tx.is-hit .addr.mine-tinted {
     margin-top: 64px;
   }
 
+  /* Five partners in two rows: three on top, two below, both rows full width. */
   .l-partners {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .l-partners li {
+    grid-column: span 2;
+  }
+
+  .l-partners li:nth-child(n + 4) {
+    grid-column: span 3;
   }
 
   .l-partners li:nth-child(4) {
@@ -1677,6 +1686,16 @@ li.mf-tx.is-hit .addr.mine-tinted {
 
   .l-partners {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .l-partners li,
+  .l-partners li:nth-child(n + 4) {
+    grid-column: auto;
+  }
+
+  /* An odd one out takes the whole last row. */
+  .l-partners li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .l-partners li + li,

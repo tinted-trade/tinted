@@ -4,7 +4,7 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 /** Search and share text. Kept here so the landing speaks of one private wallet. */
-const description = "Trade Solana perps and predictions from a private wallet. Nothing on chain links it to you.";
+const description = "Trade Solana perps and predictions from a private wallet. No transaction links it to you.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.url),

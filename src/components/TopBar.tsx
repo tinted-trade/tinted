@@ -19,7 +19,7 @@ const TABS: { view: View; href: string; label: string }[] = [
 export function TopBar({ view }: { view: View }) {
   const tablet = useMinWidth(768);
   return (
-    <header className="flex h-[45px] shrink-0 items-stretch gap-4 md:h-11 border-b border-line pl-4 pr-1 md:gap-7 md:pr-4">
+    <header className="flex h-[45px] shrink-0 items-stretch gap-3 min-[380px]:gap-4 md:h-11 border-b border-line pl-4 pr-1 md:gap-7 md:pr-4">
       <Link href="/" className="flex items-center gap-2 text-text" aria-label={`${brand.name} home`}>
         <span className="sm:hidden">
           <Mark size={17} />
@@ -28,7 +28,7 @@ export function TopBar({ view }: { view: View }) {
           <Wordmark size={19} />
         </span>
       </Link>
-      <nav className="flex min-w-0 items-stretch gap-4 md:gap-5">
+      <nav className="flex min-w-0 items-stretch gap-3 min-[380px]:gap-4 md:gap-5">
         {TABS.map((t) => (
           <Link
             key={t.view}

@@ -22,7 +22,7 @@ export const brand = {
   name: "Tinted",
   tagline: "Privacy. Perps. Predictions.",
   description:
-    "Trade Solana perps and predictions from a private wallet. Nothing on chain links it to you.",
+    "Trade Solana perps and predictions from a private wallet. No transaction links it to you.",
   storagePrefix: "tinted",
   /** User-facing name of the separate trading wallet. */
   walletName: "Tinted wallet",

@@ -210,7 +210,7 @@ export function MoneyFlow() {
 
         <div className="mf-pool">
           <div className="mf-pool-head">
-            <span>Privacy Cash pool</span>
+            <span>Privacy pool</span>
             <span className="faint">USDC, many wallets</span>
           </div>
           <ol className="mf-list" style={{ ["--rows" as string]: POOL_ROWS }}>

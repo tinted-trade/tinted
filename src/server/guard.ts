@@ -38,6 +38,8 @@ const caller = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[
 
 /** Refuses a caller that used `name` more than `max` times in a minute. In memory, per server process. */
 export function limit(req: Request, name: string, max: number) {
+  // Browsers mark requests from other sites; only this site's own pages use these routes.
+  if (req.headers.get("sec-fetch-site") === "cross-site") throw new Refusal("Not allowed.", 403);
   const now = Date.now();
   const key = `${name}:${caller(req)}`;
   const seen = windows.get(key);

@@ -123,7 +123,7 @@ export function explainSimulation(sim: SimulationReport): string {
   const err = JSON.stringify(sim.err);
   if (/InvalidAccountForFee|AccountNotFound/.test(err)) return "The wallet has no SOL to pay network fees.";
   if (/InsufficientFundsForRent/.test(err)) return "The wallet needs a little more SOL for rent.";
-  return explainLogs(sim.logs) ?? `Simulation failed: ${err}`;
+  return explainLogs(sim.logs) ?? "The transaction would fail on chain. Nothing was sent.";
 }
 
 /** Reads the most useful line out of failing program logs. */
@@ -177,7 +177,7 @@ export async function confirm(
   for (;;) {
     const { value } = await connection.getSignatureStatuses([signature]);
     const st = value[0];
-    if (st?.err) throw new TxError(`Transaction failed: ${JSON.stringify(st.err)}`);
+    if (st?.err) throw new TxError("The transaction failed on chain.");
     if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return;
     if (tick % 4 === 3) {
       const height = await connection.getBlockHeight("confirmed");

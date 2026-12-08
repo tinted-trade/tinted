@@ -28,4 +28,4 @@ export function uiText(s: string): string {
 
 /** Said once, where the Tinted wallet is created. */
 export const TINTED_WALLET_NOTE =
-  "A private wallet, kept encrypted in this browser. It is funded through a zero-knowledge pool, so no transaction links it to you.";
+  "A private wallet, kept encrypted in this browser. It is funded through a privacy pool, so no transaction links it to you.";

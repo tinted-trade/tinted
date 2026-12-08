@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDesk, useMainSigner } from "@/lib/account";
 import { TINTED_WALLET_NOTE } from "@/lib/copy";
 import { explorerAddr } from "@/lib/format";
-import { clearJob, jobOpen, useJob, useTradingBalance } from "@/lib/funds";
+import { clearJob, jobOpen, useFunds, useJob } from "@/lib/funds";
 import { copyBackup, ensureUnlocked, getStarted, openMoney, useMoneyUi } from "@/lib/money-ui";
+import { phoenix } from "@/lib/perps/client";
+import { useTrader } from "@/lib/perps/trader";
 import { usePredictionPositions } from "@/lib/portfolio";
 import { importWalletBackup, privacy } from "@/lib/privacy";
 import { cleanError, toast } from "@/lib/toasts";
@@ -126,6 +128,46 @@ export function PassphraseUnlock({ onDone }: { onDone?: () => void }) {
   );
 }
 
+/** Below this the Tinted wallet counts as empty. */
+const DUST_USDC = 0.01;
+const DUST_SOL = 0.01;
+
+/**
+ * What the Tinted wallet holds in Phoenix: account value, and whether a position is open. Read from the
+ * trader feed when it follows the Tinted wallet, else once from Phoenix (the feed follows the main wallet outside
+ * private mode). Null until read.
+ */
+function useDeskPhoenix(address: string | null): { value: number; open: boolean } | null {
+  const feed = useTrader((s) => s.account);
+  const fromFeed = address && feed?.authority === address;
+  const [read, setRead] = useState<{ address: string; value: number; open: boolean } | null>(null);
+  useEffect(() => {
+    if (!address || fromFeed) return;
+    let live = true;
+    phoenix()
+      .api.traders()
+      .getTraderStateSnapshot(address)
+      .then((res) => {
+        type Sub = { collateral?: unknown; margin?: { portfolioValue?: { ui?: unknown } }; positions?: { basePositionUnits?: unknown; basePositionLots?: unknown }[] };
+        const subs = ((res as { snapshot?: { subaccounts?: Sub[] } } | null)?.snapshot?.subaccounts ?? []) as Sub[];
+        let value = 0;
+        let open = false;
+        for (const sub of subs) {
+          value += sub.margin?.portfolioValue ? Number(sub.margin.portfolioValue.ui ?? 0) : Number(sub.collateral ?? 0) / 1e6;
+          if ((sub.positions ?? []).some((p) => Number(p.basePositionUnits ?? p.basePositionLots ?? 0) !== 0)) open = true;
+        }
+        if (live) setRead({ address, value: Number.isFinite(value) ? value : Infinity, open });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [address, fromFeed]);
+  if (!address) return null;
+  if (fromFeed) return feed!.exists ? { value: Math.max(0, feed!.cash, feed!.equity), open: feed!.positions.length > 0 } : { value: 0, open: false };
+  return read?.address === address ? { value: read.value, open: read.open } : null;
+}
+
 /** The Tinted wallet's menu: address, backup, lock, remove. */
 export function WalletMenu({ onDone }: { onDone?: () => void }) {
   const desk = useDesk();
@@ -133,18 +175,29 @@ export function WalletMenu({ onDone }: { onDone?: () => void }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmFresh, setConfirmFresh] = useState(false);
   const api = privacy.desk;
-  const balance = useTradingBalance();
+  const b = useFunds((s) => s.b);
+  const ownPhoenix = useDeskPhoenix(desk.address);
   const predictions = usePredictionPositions(desk.address);
   const job = useJob((s) => s.job);
+  // The Tinted wallet's own figures, whatever the private-mode setting, and only once every one of them is read.
+  const loaded = b.shieldedUsdc != null && b.deskUsdc != null && b.deskSol != null && ownPhoenix != null && predictions != null;
+  const holds =
+    loaded &&
+    ((b.shieldedUsdc ?? 0) + (b.deskUsdc ?? 0) + ownPhoenix.value >= DUST_USDC || ownPhoenix.open || predictions.length > 0);
+  // Cashing out leaves the fee SOL behind, so SOL alone does not block; the confirm text says it stays.
+  const sol = (b.deskSol ?? 0) + (b.shieldedSol ?? 0);
+  const leftSol = loaded && sol >= DUST_SOL ? sol : 0;
   // A fresh wallet only once this one is empty, so nothing is left behind or has to move between the two.
   const fresh =
     desk.state !== "unlocked"
       ? "Unlock first"
       : jobOpen(job)
         ? "Finish the open transfer first"
-        : balance.total >= 0.01 || (predictions?.length ?? 0) > 0
-          ? "Cash out first"
-          : null;
+        : !loaded
+          ? "Reading balances"
+          : holds
+            ? "Cash out first"
+            : null;
   const item = "flex w-full items-center justify-between px-4 py-2.5 text-left text-[12px] text-muted transition-colors hover:bg-panel2 hover:text-text";
 
   return (
@@ -199,7 +252,10 @@ export function WalletMenu({ onDone }: { onDone?: () => void }) {
             </button>
           ) : (
             <div className="space-y-2 px-4 py-2.5">
-              <p className="text-[11.5px] leading-relaxed text-muted">Start over with a new Tinted wallet. This one stays saved in this browser.</p>
+              <p className="text-[11.5px] leading-relaxed text-muted">
+                Start over with a new Tinted wallet. Save a backup of this one first if you want to open it again.
+                {leftSol > 0 && ` Its ${Number(leftSol.toFixed(3))} SOL stays with it.`}
+              </p>
               <div className="flex gap-2">
                 <Btn size="sm" tone="ghost" onClick={() => setConfirmFresh(false)}>
                   Cancel
@@ -207,7 +263,9 @@ export function WalletMenu({ onDone }: { onDone?: () => void }) {
                 <Btn
                   size="sm"
                   tone="accent"
+                  disabled={!!fresh}
                   onClick={async () => {
+                    if (fresh) return;
                     try {
                       api.retire!();
                     } catch (e) {

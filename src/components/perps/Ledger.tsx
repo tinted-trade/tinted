@@ -67,7 +67,7 @@ export function Ledger() {
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!active.address ? (
-          <Empty>{active.mode === "desk" ? "Set up your Tinted wallet to trade." : "Connect a wallet to see positions."}</Empty>
+          <Empty>{active.mode === "desk" ? "Create your Tinted wallet to trade." : "Connect a wallet to see positions."}</Empty>
         ) : tab === "positions" ? (
           <Positions />
         ) : tab === "orders" ? (

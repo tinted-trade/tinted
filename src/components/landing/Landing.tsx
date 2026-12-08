@@ -31,9 +31,9 @@ export function Landing() {
                   Trade perps and predictions from a <span className="l-tint">private</span> wallet.
                 </h1>
                 <p className="l-lead">
-                  Funded through a zero-knowledge pool.
+                  Funded through a privacy pool.
                   <br />
-                  Nothing on chain links it to you.
+                  No transaction links it to you.
                 </p>
                 <div className="l-actions">
                   <Link href={brand.terminalPath} className="l-btn">
@@ -41,7 +41,7 @@ export function Landing() {
                     <Arrow />
                   </Link>
                   <a href="#how" className="l-link">
-                    How the money moves
+                    How it works
                   </a>
                 </div>
               </div>
@@ -55,9 +55,9 @@ export function Landing() {
         <section id="how" className="l-section l-how">
           <div className="l-wrap">
             <div className="l-grid l-how-head">
-              <h2 className="l-h2">How the money moves</h2>
+              <h2 className="l-h2">How it works</h2>
               <p className="l-how-copy">
-                Deposit into a shared pool, withdraw to your {brand.walletName}. The chain can’t tell which deposit paid for it. Your trades.
+                Deposit into a privacy pool, withdraw to your {brand.walletName}. No transaction shows which deposit paid for it. Your trades.
                 Not your name.
               </p>
             </div>

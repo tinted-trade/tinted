@@ -26,7 +26,7 @@ export function GroupSelect({ mult, onChange }: { mult: number; onChange: (v: nu
     <select
       value={mult}
       onChange={(e) => onChange(Number(e.target.value))}
-      className="num self-center bg-transparent text-right text-[11px] text-faint outline-none hover:text-muted"
+      className="num self-center bg-transparent text-right text-[11px] text-faint outline-none hover:text-muted focus-visible:text-text focus-visible:underline"
       title="Price grouping"
     >
       {[1, 10, 100, 1000].map((x) => (

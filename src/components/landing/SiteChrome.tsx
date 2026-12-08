@@ -73,7 +73,7 @@ export function SiteHeader({ page }: { page: Page }) {
           <span className="l-tape-tag">{brand.tagline}</span>
         </div>
         <div className="l-tape-run">
-          <LiveTape />
+          <LiveTape feed={page !== "home"} />
         </div>
       </div>
     </>
