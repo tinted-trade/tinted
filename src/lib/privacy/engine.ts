@@ -1,5 +1,6 @@
 /**
- * The privacy desk in the browser: the desk wallet's key, its private Rings balance, and the three moves.
+ * The privacy desk on Privacy Rings, in the browser: the desk's private Rings balance and the three moves. The desk
+ * wallet itself lives in ./desk. Loaded on first use from ./index, since it carries the Rings SDK.
  *
  *   shield          main wallet -> the desk's private balance: one deposit, one approval. Needs only an RPC.
  *   withdrawToDesk  the desk's private balance -> the desk wallet. The desk signs as owner. It pays the fee itself
@@ -15,7 +16,7 @@
  */
 "use client";
 
-import { PublicKey, VersionedTransaction, type Connection, type Keypair } from "@solana/web3.js";
+import { PublicKey, VersionedTransaction, type Connection } from "@solana/web3.js";
 import { address, createKeyPairFromPrivateKeyBytes, getBase58Decoder, getTransactionDecoder, partiallySignTransaction, type Address, type Signature, type Transaction } from "@solana/kit";
 import {
   buildDepositTransaction,
@@ -53,20 +54,9 @@ import {
   type Client,
   type Terms,
 } from "./rings";
-import { backupText, createDesk, forgetStored, openDesk, openWithSeed, parseBackup, readStored, restoreDesk, secretText, shieldedBytes, VaultError, wipeKeypair, type Lock, type Opened, type StoredDesk } from "./vault";
-import { clearSession, hasSession, loadSession, saveSession } from "./session";
-import type {
-  AnyTransaction,
-  DeskSigner,
-  DeskWalletApi,
-  DeskWalletState,
-  MainWalletSigner,
-  PrivacyActionParams,
-  PrivacyActionResult,
-  PrivacyBalances,
-  PrivacyModule,
-  PrivacyStep,
-} from "./types";
+import { desk, deskChanged, needDesk, needStored, openedDesk, ringKey } from "./desk";
+import { readStored, shieldedBytes, type Opened } from "./vault";
+import type { MainWalletSigner, PrivacyActionParams, PrivacyActionResult, PrivacyBalances, PrivacyStep } from "./types";
 
 /** The fee the SDK's version 1 transactions bid, in lamports for the whole transaction. */
 const PRIORITY_LAMPORTS = 60_000n;
@@ -135,188 +125,17 @@ function serverStatus(): Promise<Status> {
   return value;
 }
 
-/* ------------------------------------------------------------------------------------------------------------ */
-/* The desk wallet                                                                                                */
-/* ------------------------------------------------------------------------------------------------------------ */
-
 type Ring = { identity: ShieldedKeypair; keys: LocalKeys; wallet: Wallet; syncedAt: number; owner: string };
 
-let opened: Opened | null = null;
-let ring: Promise<Ring> | null = null;
-const listeners = new Set<() => void>();
-const changed = () => listeners.forEach((listener) => listener());
-
-function setOpened(next: Opened | null, fromSession = false) {
-  if (opened && opened !== next) wipe(opened);
-  opened = next;
-  ring = null;
-  resuming = false;
-  if (next && !fromSession) void saveSession(next.stored.address, next.seed);
-  if (!next) clearSession();
-  changed();
-}
-
-/*
- * A reload keeps the desk unlocked for the rest of the tab's session (see ./session). Until the saved copy has been
- * read, `resuming()` is true, so the UI shows neither "locked" nor a prompt for that moment.
- */
-let resuming = false;
-function resume() {
-  const stored = readStored();
-  if (!stored || !hasSession(stored.address)) return;
-  resuming = true;
-  loadSession(stored.address)
-    .then((seed) => {
-      if (opened || !seed) return;
-      const current = readStored();
-      if (current?.address !== stored.address) return;
-      try {
-        setOpened(openWithSeed(current, seed), true);
-      } catch {
-        seed.fill(0);
-      }
-    })
-    .finally(() => {
-      if (resuming) {
-        resuming = false;
-        changed();
-      }
-    });
-}
-if (typeof window !== "undefined") resume();
-
-function wipe(desk: Opened) {
-  desk.seed.fill(0);
-  wipeKeypair(desk.keypair);
-}
-
-const isVersioned = (tx: AnyTransaction): tx is VersionedTransaction => "version" in tx;
-
-function deskSigner(desk: Opened): DeskSigner {
-  const sign = <T extends AnyTransaction>(tx: T): T => {
-    // A signer handed out before the desk locked must not sign with the wiped key.
-    if (opened !== desk) throw new PrivacyError("Unlock the desk wallet first.", "DESK_LOCKED");
-    if (isVersioned(tx)) tx.sign([desk.keypair]);
-    else tx.partialSign(desk.keypair);
-    return tx;
-  };
-  return {
-    publicKey: desk.keypair.publicKey,
-    signTransaction: async (tx) => sign(tx),
-    signAllTransactions: async (txs) => txs.map(sign),
-  };
-}
-
-const walletLock = (main: MainWalletSigner): Lock => {
-  const signMessage = main.signMessage?.bind(main);
-  if (!signMessage) throw new PrivacyError("This wallet cannot sign messages. Use a passphrase for the desk instead.", "NO_SIGN_MESSAGE");
-  return { kind: "wallet", owner: main.publicKey.toBase58(), signMessage };
-};
-
-const vaultError = (e: unknown) => (e instanceof VaultError ? new PrivacyError(e.message, e.code) : readable(e, "DESK"));
-
-async function guard<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (e) {
-    throw vaultError(e);
-  }
-}
-
-/** Where wallets replaced by "New Tinted wallet" are kept, still encrypted. */
-const RETIRED_KEY = "tinted.desk.retired.v1";
-
-export const desk: DeskWalletApi = {
-  state(): DeskWalletState {
-    if (opened) return "unlocked";
-    return readStored() ? "locked" : "none";
-  },
-  address: () => opened?.stored.address ?? readStored()?.address ?? null,
-  create: (passphrase) => guard(async () => (setOpened(await createDesk({ kind: "passphrase", passphrase })), opened!.stored.address)),
-  createWithWallet: (main) => guard(async () => (setOpened(await createDesk(walletLock(main))), opened!.stored.address)),
-  unlock: (passphrase) =>
-    guard(async () => {
-      const stored = readStored();
-      if (!stored) throw new PrivacyError("There is no desk wallet in this browser yet.", "NO_DESK");
-      setOpened(await openDesk(stored, { kind: "passphrase", passphrase }));
-    }),
-  unlockWithWallet: (main) =>
-    guard(async () => {
-      const stored = readStored();
-      if (!stored) throw new PrivacyError("There is no desk wallet in this browser yet.", "NO_DESK");
-      setOpened(await openDesk(stored, walletLock(main)));
-    }),
-  lock: () => setOpened(null),
-  signer: () => (opened ? deskSigner(opened) : null),
-  lockKind: () => readStored()?.lock ?? null,
-  owner: () => readStored()?.owner ?? null,
-  resuming: () => resuming,
-  exportEncrypted: () => {
-    const stored = opened?.stored ?? readStored();
-    return stored ? backupText(stored) : null;
-  },
-  importEncrypted: (backup, passphrase) =>
-    guard(async () => {
-      const stored = parseBackup(backup);
-      if (stored.lock === "wallet") throw new PrivacyError("This backup is locked by a wallet. Import it with that wallet connected.", "WRONG_LOCK");
-      setOpened(await restoreDesk(stored, { kind: "passphrase", passphrase }));
-      return stored.address;
-    }),
-  exportSecretKey: () => (opened ? secretText(opened.seed) : null),
-  forget: () => {
-    const address = readStored()?.address;
-    setOpened(null);
-    forgetStored();
-    if (address) window.localStorage.removeItem(ringKey(address));
-  },
-  retire: () => {
-    // Kept, still encrypted, so an old wallet can always be opened again from this browser's storage.
-    const stored = readStored();
-    if (stored) {
-      try {
-        const list = JSON.parse(window.localStorage.getItem(RETIRED_KEY) ?? "[]") as unknown[];
-        window.localStorage.setItem(RETIRED_KEY, JSON.stringify([...list, { ...stored, retiredAt: Date.now() }].slice(-20)));
-      } catch {
-        // storage full or damaged: refuse rather than lose the key
-        throw new PrivacyError("This browser could not keep a copy of the old wallet. Save a backup, then remove it instead.", "RETIRE_FAILED");
-      }
-    }
-    setOpened(null);
-    forgetStored();
-  },
-  subscribe: (listener) => {
-    listeners.add(listener);
-    return () => void listeners.delete(listener);
-  },
-};
-
-/** Restores a wallet-locked backup with that wallet. */
-export const importWalletBackup = (backup: string, main: MainWalletSigner) =>
-  guard(async () => {
-    const stored = parseBackup(backup);
-    setOpened(await restoreDesk(stored, walletLock(main)));
-    return stored.address;
-  });
-
-/** The unlocked desk's keypair, for the Privacy Cash backend in ./cash. Not exported from the module's index. */
-export const deskKeypair = (): Keypair | null => opened?.keypair ?? null;
-
-function needDesk(): Opened {
-  if (!opened) throw new PrivacyError(readStored() ? "Unlock the desk wallet first." : "Create the desk wallet first.", "DESK_LOCKED");
-  return opened;
-}
-
-function needStored(): StoredDesk {
-  const stored = opened?.stored ?? readStored();
-  if (!stored) throw new PrivacyError("Create the desk wallet first.", "NO_DESK");
-  return stored;
-}
+let ring: { desk: Opened; value: Promise<Ring> } | null = null;
+// A locked or replaced desk drops its ring keys at once, as it did when they lived beside the desk.
+desk.subscribe(() => {
+  if (ring && ring.desk !== openedDesk()) ring = null;
+});
 
 /* ------------------------------------------------------------------------------------------------------------ */
 /* The desk's private balance                                                                                     */
 /* ------------------------------------------------------------------------------------------------------------ */
-
-const ringKey = (address: string) => `tinted.ring.v1.${address}`;
 
 function storeFor(address: string) {
   return {
@@ -327,20 +146,24 @@ function storeFor(address: string) {
 
 /** The unlocked desk's ring keys and notes, restored from this browser when it has them. */
 function openRing(): Promise<Ring> {
-  const desk = needDesk();
-  if (!ring) {
-    ring = (async () => {
+  const current = needDesk();
+  if (!ring || ring.desk !== current) {
+    const value = (async () => {
       const c = await client();
-      const identity = await deskIdentity(desk.seed);
-      const keys = deskKeys(identity, c);
-      const store = storeFor(desk.stored.address);
+      const identity = await deskIdentity(current.seed);
+      const keys = await deskKeys(identity, c);
+      const store = storeFor(current.stored.address);
       const cipher = walletSnapshotCipher(identity);
       const wallet = (await loadPersistedWallet({ store, cipher }).catch(() => undefined)) ?? new Wallet({ identity: identity.shieldedAddress() });
-      return { identity, keys, wallet, syncedAt: 0, owner: desk.stored.address };
+      return { identity, keys, wallet, syncedAt: 0, owner: current.stored.address };
     })();
-    ring.catch(() => (ring = null));
+    const made = { desk: current, value };
+    ring = made;
+    value.catch(() => {
+      if (ring === made) ring = null;
+    });
   }
-  return ring.catch((e: unknown) => {
+  return ring.value.catch((e: unknown) => {
     throw readable(e, "RING_OPEN");
   });
 }
@@ -522,6 +345,7 @@ const usdcNumber = (units: bigint | null) => (units === null ? null : unitsToNum
 const solNumber = (units: bigint | null) => (units === null ? null : unitsToNumber(units, 9));
 
 async function getBalances({ connection, main }: { connection: Connection; main: PublicKey | null }): Promise<PrivacyBalances> {
+  const opened = openedDesk();
   const stored = opened?.stored ?? readStored();
   const deskAt = stored ? new PublicKey(stored.address) : null;
   const shielded = (async () => {
@@ -565,7 +389,7 @@ async function shield({ connection, main, amountUsdc, amountSol, onSteps }: Priv
     // The desk pays its own fees once it trades. While it is low on SOL, a small float goes in with the USDC.
     const deskSol = await publicUnits(connection, new PublicKey(stored.address), SOL);
     let ringSol: bigint | null = null;
-    if (opened) ringSol = await openRing().then((r) => shieldedOf(r, SOL)).catch(() => null);
+    if (openedDesk()) ringSol = await openRing().then((r) => shieldedOf(r, SOL)).catch(() => null);
     if (deskSol !== null && deskSol < LOW_SOL && (ringSol ?? 0n) < SOL_FLOAT) sol = SOL_FLOAT;
   }
   if (usdc <= 0n && sol <= 0n) throw new PrivacyError("Enter an amount.", "NO_AMOUNT");
@@ -593,10 +417,10 @@ async function shield({ connection, main, amountUsdc, amountSol, onSteps }: Priv
     }
   });
   const sent = await steps.run(2, () => land(c, signed, true));
-  if (opened && opened.stored.address === stored.address) {
+  if (openedDesk()?.stored.address === stored.address) {
     void openRing()
       .then((r) => syncRing(r, sent.slot))
-      .then(changed)
+      .then(deskChanged)
       .catch(() => undefined);
   }
   return { signatures: [sent.signature] };
@@ -665,7 +489,7 @@ async function withdrawToDesk({ connection, main, amountUsdc, amountSol, onSteps
     );
     await leg(USDC, usdc, hasAccount ? SELF_PAY : SELF_PAY_WITH_ACCOUNT);
   }
-  changed();
+  deskChanged();
   return { signatures };
 }
 
@@ -704,7 +528,7 @@ async function returnToMain({ connection, main, amountUsdc, onSteps }: PrivacyAc
   const sent = await steps.run(i++, () => withdrawal(c, r, desk, main, { mint: USDC, units: usdc, to: owner, deskSol, needed: SELF_PAY }));
   signatures.push(sent.signature);
   await syncRing(r, sent.slot).catch(() => undefined);
-  changed();
+  deskChanged();
   return { signatures };
 }
 
@@ -713,14 +537,7 @@ async function readiness() {
   return { shield: s.shield, withdraw: s.withdraw, sponsor: s.sponsor, reason: s.reason };
 }
 
-export const privacy: PrivacyModule = {
-  desk,
-  feeNote: "Moving through the ring costs only Solana network fees; Tinted adds none. A small SOL float goes along so the desk can pay its own fees.",
-  getBalances,
-  shield,
-  withdrawToDesk,
-  returnToMain,
-  status: readiness,
-};
+/** The Rings moves; ./index puts them behind the PrivacyModule the UI sees. */
+export { getBalances, readiness as status, returnToMain, shield, withdrawToDesk };
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));

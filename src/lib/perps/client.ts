@@ -1,7 +1,7 @@
 "use client";
 
 import { createPhoenixClient, type PhoenixClient } from "@ellipsis-labs/rise";
-import { browserRpcUrl } from "@/lib/solana/connection";
+import { browserRpcUrl } from "@/lib/solana/rpc-url";
 
 export const PHOENIX_API = "https://perp-api.phoenix.trade";
 

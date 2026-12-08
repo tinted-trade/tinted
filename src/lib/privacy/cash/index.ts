@@ -6,10 +6,12 @@
  * between the main wallet and the desk, but deposits and withdrawals are public, amounts and timing can pair them
  * up, and the Privacy Cash relayer sees enough to link them.
  */
-import { desk } from "../engine";
+import { PublicKey, type Connection } from "@solana/web3.js";
+import { desk } from "../desk";
 import { numberToUnits, unitsToNumber } from "../amount";
-import type { PrivacyActionParams, PrivacyModule, PrivacyMove, PrivacyQuote, PrivacyQuoteLeg, PrivacyTerms } from "../types";
+import type { PrivacyActionParams, PrivacyBalances, PrivacyModule, PrivacyMove, PrivacyQuote, PrivacyQuoteLeg, PrivacyTerms } from "../types";
 import { history, lastRead, type Entry } from "./local";
+import { publicUnits } from "./public";
 import { quoteWithdrawal, readTerms, type Terms } from "./terms";
 
 const engine = () => import("./engine");
@@ -175,6 +177,35 @@ async function status() {
 }
 
 /* ------------------------------------------------------------------------------------------------------------ */
+/* Balances                                                                                                       */
+/* ------------------------------------------------------------------------------------------------------------ */
+
+const usdcNumber = (units: bigint | null) => (units === null ? null : unitsToNumber(units, 6));
+const solNumber = (units: bigint | null) => (units === null ? null : unitsToNumber(units, 9));
+
+/** Public balances read here; the private balance loads ./engine only while the desk is unlocked. */
+async function getBalances({ connection, main }: { connection: Connection; main: PublicKey | null }): Promise<PrivacyBalances> {
+  const address = desk.address();
+  const deskAt = address ? new PublicKey(address) : null;
+  const shielded = desk.state() === "unlocked" ? engine().then((e) => e.privateTotals(connection)) : { usdc: null, sol: null };
+  const [mainUsdc, mainSol, deskUsdc, deskSol, priv] = await Promise.all([
+    main ? publicUnits(connection, main, "usdc") : null,
+    main ? publicUnits(connection, main, "sol") : null,
+    deskAt ? publicUnits(connection, deskAt, "usdc") : null,
+    deskAt ? publicUnits(connection, deskAt, "sol") : null,
+    shielded,
+  ]);
+  return {
+    mainUsdc: usdcNumber(mainUsdc),
+    mainSol: solNumber(mainSol),
+    shieldedUsdc: usdcNumber(priv.usdc),
+    shieldedSol: solNumber(priv.sol),
+    deskUsdc: usdcNumber(deskUsdc),
+    deskSol: solNumber(deskSol),
+  };
+}
+
+/* ------------------------------------------------------------------------------------------------------------ */
 /* The module                                                                                                     */
 /* ------------------------------------------------------------------------------------------------------------ */
 
@@ -183,7 +214,7 @@ export const cashPrivacy: PrivacyModule = {
   desk,
   feeNote:
     "Deposits cost only the Solana network fee. Each withdrawal pays the Privacy Cash relayer a small share plus a flat fee, and the relayer pays the network fee. Tinted adds none.",
-  getBalances: async (params) => (await engine()).getBalances(params),
+  getBalances,
   shield: async (params: PrivacyActionParams) => (await engine()).shield(params),
   withdrawToDesk: async (params: PrivacyActionParams) => (await engine()).withdrawToDesk(params),
   returnToMain: async (params: PrivacyActionParams) => (await engine()).returnToMain(params),

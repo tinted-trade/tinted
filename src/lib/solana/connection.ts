@@ -1,12 +1,7 @@
 import { Connection } from "@solana/web3.js";
+import { browserRpcUrl } from "./rpc-url";
 
-/** RPC URL for browser code: the local proxy, so no key reaches the client. */
-export function browserRpcUrl(): string {
-  if (typeof window === "undefined") {
-    return process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
-  }
-  return `${window.location.origin}/api/rpc`;
-}
+export { browserRpcUrl };
 
 let cached: Connection | null = null;
 

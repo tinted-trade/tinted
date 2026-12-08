@@ -1,6 +1,5 @@
 "use client";
 
-import { phoenix } from "./client";
 import type { Timeframe } from "./types";
 
 /**
@@ -85,6 +84,8 @@ async function fromRoute(symbol: string, tf: Timeframe): Promise<Bar[]> {
 
 async function fromPhoenix(symbol: string, tf: Timeframe): Promise<Bar[]> {
   const now = Date.now();
+  // Last resort only, so the Phoenix SDK is loaded here rather than with the page.
+  const { phoenix } = await import("./client");
   const page = await phoenix().api.candles().getCandlesV2(symbol, {
     timeframe: tf,
     from: now - TF_MS[tf] * 400,

@@ -14,13 +14,14 @@
  */
 "use client";
 
-import { PublicKey, type Connection, type VersionedTransaction } from "@solana/web3.js";
+import type { Connection, VersionedTransaction } from "@solana/web3.js";
 import { numberToUnits, unitsToNumber } from "../amount";
-import { desk, deskKeypair } from "../engine";
+import { desk, deskKeypair } from "../desk";
 import { PrivacyError } from "../rings";
-import type { PrivacyActionParams, PrivacyActionResult, PrivacyBalances, PrivacyStep } from "../types";
+import type { PrivacyActionParams, PrivacyActionResult, PrivacyStep } from "../types";
 import * as core from "./core";
 import { forget, lastRead, remember } from "./local";
+import { publicUnits } from "./public";
 
 /** Where the prover's circuit is served from (copied into public/ by scripts/privacy-cash-circuit.mjs). */
 export const CIRCUIT = "/privacy-cash/transaction2";
@@ -119,50 +120,20 @@ async function currentTerms(connection: Connection): Promise<core.Terms> {
 /* Public balances                                                                                                */
 /* ------------------------------------------------------------------------------------------------------------ */
 
-async function publicUnits(connection: Connection, owner: PublicKey, token: core.Token): Promise<bigint | null> {
-  try {
-    if (token === "sol") return BigInt(await connection.getBalance(owner, "confirmed"));
-    const found = await connection.getParsedTokenAccountsByOwner(owner, { mint: new PublicKey(core.USDC) }, "confirmed");
-    return found.value.reduce((sum, { account }) => sum + BigInt((account.data as { parsed: { info: { tokenAmount: { amount: string } } } }).parsed.info.tokenAmount.amount), 0n);
-  } catch {
-    return null;
-  }
-}
-
-const usdcNumber = (units: bigint | null) => (units === null ? null : unitsToNumber(units, 6));
-const solNumber = (units: bigint | null) => (units === null ? null : unitsToNumber(units, 9));
 const usdcText = (units: bigint) => `${unitsToNumber(units, 6).toLocaleString("en-US", { maximumFractionDigits: 6 })} USDC`;
 const solText = (units: bigint) => `${unitsToNumber(units, 9).toLocaleString("en-US", { maximumFractionDigits: 9 })} SOL`;
 const text = (token: core.Token, units: bigint) => (token === "usdc" ? usdcText(units) : solText(units));
 
-export async function getBalances({ connection, main }: { connection: Connection; main: PublicKey | null }): Promise<PrivacyBalances> {
-  const address = desk.address();
-  const deskAt = address ? new PublicKey(address) : null;
-  const shielded = (async () => {
-    if (desk.state() !== "unlocked") return { usdc: null, sol: null };
-    try {
-      const n = await notes(connection);
-      return { usdc: n.usdc.total, sol: n.sol.total };
-    } catch (e) {
-      console.warn("[privacy cash] private balance unread", e);
-      return { usdc: null, sol: null };
-    }
-  })();
-  const [mainUsdc, mainSol, deskUsdc, deskSol, priv] = await Promise.all([
-    main ? publicUnits(connection, main, "usdc") : null,
-    main ? publicUnits(connection, main, "sol") : null,
-    deskAt ? publicUnits(connection, deskAt, "usdc") : null,
-    deskAt ? publicUnits(connection, deskAt, "sol") : null,
-    shielded,
-  ]);
-  return {
-    mainUsdc: usdcNumber(mainUsdc),
-    mainSol: solNumber(mainSol),
-    shieldedUsdc: usdcNumber(priv.usdc),
-    shieldedSol: solNumber(priv.sol),
-    deskUsdc: usdcNumber(deskUsdc),
-    deskSol: solNumber(deskSol),
-  };
+/** The desk's private totals in both pools, or nulls when they cannot be read. The public side is read in ./index. */
+export async function privateTotals(connection: Connection): Promise<{ usdc: bigint | null; sol: bigint | null }> {
+  if (desk.state() !== "unlocked") return { usdc: null, sol: null };
+  try {
+    const n = await notes(connection);
+    return { usdc: n.usdc.total, sol: n.sol.total };
+  } catch (e) {
+    console.warn("[privacy cash] private balance unread", e);
+    return { usdc: null, sol: null };
+  }
 }
 
 /* ------------------------------------------------------------------------------------------------------------ */

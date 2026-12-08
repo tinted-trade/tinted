@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ASSET_ICONS } from "@/lib/asset-icons";
+import { imageSrc } from "@/lib/predictions/image";
 
 /**
  * The round mark for a market, served from public/assets/markets (see SOURCES.md there and
@@ -11,6 +12,8 @@ import { ASSET_ICONS } from "@/lib/asset-icons";
  *
  *   <AssetIcon symbol="SOL" size={16} />
  *   <AssetIcon symbol={ev.title} src={ev.imageUrl} square size={28} />   // remote image, e.g. a Jupiter event
+ *
+ * Remote images load through this site (see lib/predictions/image.ts), never straight from their host.
  */
 export function AssetIcon({
   symbol,
@@ -28,7 +31,7 @@ export function AssetIcon({
   className?: string;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
-  const url = src ?? (ASSET_ICONS.has(symbol) ? `/assets/markets/${encodeURIComponent(symbol)}.webp` : null);
+  const url = src ? imageSrc(src) : ASSET_ICONS.has(symbol) ? `/assets/markets/${encodeURIComponent(symbol)}.webp` : null;
   const show = url && failed !== url;
   const shape = square ? "rounded-xs" : "rounded-full";
   const letters = monogram(symbol);

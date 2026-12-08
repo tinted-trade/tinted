@@ -9,7 +9,7 @@
  */
 import { Keypair } from "@solana/web3.js";
 import { getBase58Decoder, getBase58Encoder, getPublicKeyFromAddress, verifySignature, address as toAddress, type SignatureBytes } from "@solana/kit";
-import { initializePoseidon, ShieldedKeypair, SigningKey, type Bytes32 } from "@heliuslabs/spr";
+import type { Bytes32 } from "@heliuslabs/spr";
 
 export type Lock = { kind: "passphrase"; passphrase: string } | { kind: "wallet"; owner: string; signMessage(message: Uint8Array): Promise<Uint8Array> };
 
@@ -119,6 +119,8 @@ export const parseBackup = (text: string): StoredDesk => {
 
 /** The desk's Rings address for a seed, as stored. */
 export async function shieldedOf(seed: Uint8Array): Promise<string> {
+  // The Rings SDK is large; it loads only when a desk is created or imported.
+  const { initializePoseidon, ShieldedKeypair, SigningKey } = await import("@heliuslabs/spr");
   await initializePoseidon();
   const keypair = ShieldedKeypair.fromKeypair(SigningKey.fromEd25519Bytes(seed.slice() as Bytes32));
   return b64(keypair.shieldedAddress().toBytes());

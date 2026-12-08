@@ -2,7 +2,8 @@
  * Privacy Rings building blocks that run the same in the browser and in Node: transaction assembly, the desk's ring
  * identity, and readable errors. Nothing here signs with the main wallet or sends; ./engine does that.
  *
- * Runtime imports are packages only, so scripts can load this file directly.
+ * Runtime imports are packages only, so scripts can load this file directly. The Rings SDK itself (megabytes, with its
+ * hasher) loads on first use, so the error helpers below can sit in any page's first scripts.
  */
 import {
   address,
@@ -22,17 +23,9 @@ import {
   type Instruction,
   type Transaction,
 } from "@solana/kit";
-import {
-  buildDepositTransaction,
-  createSprClient,
-  initializePoseidon,
-  LocalKeys,
-  ShieldedAddress,
-  ShieldedKeypair,
-  SigningKey,
-  type Bytes32,
-  type SprClientConfig,
-} from "@heliuslabs/spr";
+import type { Bytes32, createSprClient, LocalKeys, ShieldedAddress, ShieldedKeypair, SprClientConfig } from "@heliuslabs/spr";
+
+const spr = () => import("@heliuslabs/spr");
 
 export const SOL = "11111111111111111111111111111111";
 export const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -44,21 +37,23 @@ export const WIRE_LIMIT = 1232;
 
 export type Client = Awaited<ReturnType<typeof createSprClient>>;
 
-export function makeClient(config: SprClientConfig): Promise<Client> {
-  return createSprClient(config);
+export async function makeClient(config: SprClientConfig): Promise<Client> {
+  return (await spr()).createSprClient(config);
 }
 
 /** The desk's ring identity: the same seed gives its Solana key and its private balance's keys. */
 export async function deskIdentity(seed: Uint8Array): Promise<ShieldedKeypair> {
+  const { initializePoseidon, ShieldedKeypair, SigningKey } = await spr();
   await initializePoseidon();
   return ShieldedKeypair.fromKeypair(SigningKey.fromEd25519Bytes(seed.slice() as Bytes32));
 }
 
-export function deskKeys(identity: ShieldedKeypair, c: Client): LocalKeys {
-  return LocalKeys.fromKeypair(identity, c.proofService);
+export async function deskKeys(identity: ShieldedKeypair, c: Client): Promise<LocalKeys> {
+  return (await spr()).LocalKeys.fromKeypair(identity, c.proofService);
 }
 
 export async function shieldedAddressFrom(bytes: Uint8Array): Promise<ShieldedAddress> {
+  const { initializePoseidon, ShieldedAddress } = await spr();
   await initializePoseidon();
   return ShieldedAddress.fromBytes(bytes);
 }
@@ -229,6 +224,7 @@ export async function holding(c: Client, owner: Address, mint: string, units: bi
 
 /** The deposit instructions for one or more legs into a ring address, paid by `payer`, each as the SDK builds it. */
 export async function depositInstructions(c: Client, payer: Address, recipient: ShieldedAddress, legs: { mint: string; units: bigint }[]): Promise<Instruction[]> {
+  const { buildDepositTransaction } = await spr();
   const out: Instruction[] = [];
   for (const leg of legs) {
     const built = await buildDepositTransaction({

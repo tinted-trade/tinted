@@ -116,12 +116,8 @@ export const STATUS_LABEL: Record<PredictionFigures["status"], string> = {
 /** Tailwind text colour for a signed amount. Zero and unknown stay muted. */
 export const toneOf = (v: number | null | undefined) => (v == null || !Number.isFinite(v) || Math.abs(v) < 1e-9 ? "text-muted" : v > 0 ? "text-up" : "text-down");
 
-/**
- * Price in cents for prediction contracts: 0.62 is 62¢, 0.006 is 0.6¢, 0.997 is 99.7¢ (never a rounded 100¢,
- * which would read as a sure thing). The landing's example card uses the same rule.
- */
-export const cents = (p: number | null | undefined) =>
-  p == null || !Number.isFinite(p) ? "-" : `${(p * 100).toFixed(p < 0.1 || (p > 0.99 && p < 1) ? 1 : 0)}¢`;
+/** Price in cents for prediction contracts. Defined in ./format so the landing can use it without this file's imports. */
+export { cents } from "@/lib/format";
 
 /** A signed percentage: plus for gains, minus for losses, fewer decimals as it grows. */
 export function fmtReturn(v: number | null | undefined, decimals = 2): string {

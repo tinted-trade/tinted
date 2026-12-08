@@ -1,9 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { phoenix, streams } from "./client";
 import { useMarkets } from "./market-store";
 import type { BookLevel, MarketMeta, MarketStat, TapeTrade } from "./types";
+
+/*
+ * The Phoenix SDK loads on first use, so pages that only show prices (the landing) do not carry it in their first
+ * scripts. The terminal imports it elsewhere anyway, so there this resolves at once.
+ */
+const client = () => import("./client");
+
+/** A stream opened once the Phoenix SDK has loaded. Errors surface on the first read, where `consume` catches them. */
+async function* lazily<T>(open: (c: Awaited<ReturnType<typeof client>>) => AsyncIterable<T>): AsyncIterable<T> {
+  yield* open(await client());
+}
 
 /** Runs an async stream until aborted, restarting it after errors. */
 export function consume<T>(
@@ -105,7 +115,7 @@ async function fetchMarkets(): Promise<[unknown, unknown]> {
   } catch {
     // fall through to Phoenix
   }
-  const api = phoenix().api;
+  const api = (await client()).phoenix().api;
   return Promise.all([api.markets().getMarkets(), api.markets().getLatestMarketsStats().catch(() => null)]);
 }
 
@@ -147,7 +157,7 @@ export function useMarketFeeds() {
       });
     load();
     consume(
-      (signal) => streams().marketStatsV2(undefined, signal),
+      (signal) => lazily((c) => c.streams().marketStatsV2(undefined, signal)),
       (u) => {
         const stats: Record<string, MarketStat> = {};
         for (const row of (u as unknown as { stats: { symbol: string; stats: RawStat }[] }).stats) {
@@ -171,9 +181,8 @@ export function useSymbolFeeds(symbol: string) {
     const ac = new AbortController();
     const st = useMarkets.getState();
 
-    phoenix()
-      .api.trades()
-      .getMarketFills(symbol)
+    client()
+      .then((c) => c.phoenix().api.trades().getMarketFills(symbol))
       .then((res) => {
         // A slow answer for the market just left must not land in the new market's tape.
         if (ac.signal.aborted) return;
@@ -183,7 +192,7 @@ export function useSymbolFeeds(symbol: string) {
       .catch(() => {});
 
     consume(
-      (signal) => streams().orderbook(symbol, signal),
+      (signal) => lazily((c) => c.streams().orderbook(symbol, signal)),
       (u) => {
         const b = u as unknown as { market: string; bids: BookLevel[]; asks: BookLevel[]; ts: number };
         if (b.market !== symbol) return;
@@ -192,7 +201,7 @@ export function useSymbolFeeds(symbol: string) {
       ac.signal,
     );
     consume(
-      (signal) => streams().fills(symbol, signal),
+      (signal) => lazily((c) => c.streams().fills(symbol, signal)),
       (u) => {
         const f = (u as unknown as { fill: RawFill }).fill;
         if (f) useMarkets.getState().pushTrades([toTape(f)]);

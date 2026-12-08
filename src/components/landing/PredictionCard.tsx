@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { brand } from "@/brand";
 import { AssetIcon } from "@/components/AssetIcon";
-import { cents } from "@/lib/pnl";
+import { cents } from "@/lib/format";
 import { fmtRate, predictionFeeRate, splitSpend } from "@/lib/fees";
 import { createPredictionsApi, type RawEvent, type RawMarket } from "@/lib/predictions/api";
 import { estimateQuote } from "@/lib/predictions/map";
