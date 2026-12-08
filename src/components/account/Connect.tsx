@@ -10,11 +10,27 @@ const SITES: Record<string, string> = {
   Solflare: "https://solflare.com",
   Backpack: "https://backpack.app",
 };
+/** Each wallet's official universal link that opens a page in the wallet app's own browser. */
+const BROWSE: Record<string, string> = {
+  Phantom: "https://phantom.app/ul/browse/",
+  Solflare: "https://solflare.com/ul/v1/browse/",
+  Backpack: "https://backpack.app/ul/v1/browse/",
+};
+const browseLink = (name: string) =>
+  `${BROWSE[name]}${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`;
+
+/** A phone or tablet browser (iPadOS reports itself as a Mac with touch). */
+function isMobileBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
 
 /** The installed wallets, one click each. Missing favourites link to their sites. */
 export function ConnectList({ onDone }: { onDone?: () => void }) {
   const { wallets, wallet, publicKey, select, connect } = useWallet();
   const [pending, setPending] = useState<string | null>(null);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => setMobile(isMobileBrowser()), []);
 
   // select() is async inside the provider; connect once the chosen wallet is active.
   useEffect(() => {
@@ -29,6 +45,8 @@ export function ConnectList({ onDone }: { onDone?: () => void }) {
 
   const installed = wallets.filter((w) => w.readyState === WalletReadyState.Installed);
   const missing = PREFERRED.filter((n) => !installed.some((w) => w.adapter.name === n));
+  // A phone browser has no wallet of its own: open this page inside the wallet app instead.
+  const openInApp = mobile && installed.length === 0;
 
   return (
     <div className="w-full p-1 sm:w-[280px]">
@@ -54,7 +72,18 @@ export function ConnectList({ onDone }: { onDone?: () => void }) {
             {w.adapter.name}
           </button>
         ))}
-        {missing.map((n) => (
+        {openInApp &&
+          missing.map((n) => (
+            <a
+              key={n}
+              href={browseLink(n)}
+              rel="noopener"
+              className="flex min-h-11 items-center rounded-sm px-3 py-2 text-[12.5px] transition-colors hover:bg-panel2"
+            >
+              Open in {n}
+            </a>
+          ))}
+        {!openInApp && missing.map((n) => (
           <a
             key={n}
             href={SITES[n]}

@@ -16,7 +16,6 @@ import { SplitBar } from "./SplitBar";
  * Until the token is launched, addresses and figures say so instead of showing numbers.
  */
 
-const live = token.status === "live";
 const fee = token.tradingFee;
 
 function SpecCard() {
@@ -30,7 +29,6 @@ function SpecCard() {
           <div className="tk-spec-sym">{token.symbol}</div>
           <div className="tk-spec-sub">{brand.name}’s token</div>
         </div>
-        {live ? null : <span className="tk-status">Not launched yet</span>}
       </div>
       <dl className="tk-spec-rows">
         <div>
@@ -147,7 +145,7 @@ export function TokenPage() {
                   <span>{token.symbol}</span>
                 </p>
                 <h1 className="l-h1">
-                  Every {brand.name} fee buys {token.symbol} and <span className="l-tint">burns it</span>.
+                  Every product fee buys {token.symbol} and <span className="l-tint">burns it</span>.
                 </h1>
                 <p className="l-lead">
                   100% of product fees buy back {token.symbol}.
@@ -235,13 +233,6 @@ export function TokenPage() {
               <article>
                 <h3 className="l-h3">Team earns from volume</h3>
                 <p>{bpsLabel(fee.teamBps)} of token volume, nothing else.</p>
-              </article>
-              <article>
-                <h3 className="l-h3">
-                  Holder discount <span className="tk-tag">Planned</span>
-                </h3>
-                <p>Hold {token.symbol} in your {brand.walletName}, pay lower fees.</p>
-                <p>Only what the {brand.walletName} holds counts, so nothing links it to you.</p>
               </article>
             </div>
           </div>

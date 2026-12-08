@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { brand } from "@/brand";
 import { AssetIcon } from "@/components/AssetIcon";
 import { cents } from "@/lib/pnl";
-import { createPredictionsApi, type RawEvent } from "@/lib/predictions/api";
+import { fmtRate, predictionFeeRate, splitSpend } from "@/lib/fees";
+import { createPredictionsApi, type RawEvent, type RawMarket } from "@/lib/predictions/api";
+import { estimateQuote } from "@/lib/predictions/map";
 
 /**
  * A real Jupiter prediction market. Prices load live through this site's relay;
@@ -69,7 +71,17 @@ export function PredictionCard() {
   }, []);
 
   const picked = data.rows.find((r) => r.title === PICK) ?? data.rows[0];
-  const contracts = AMOUNT / picked.yes;
+  // The same numbers the order ticket shows before a wallet is connected: Tinted's fee comes off the amount first,
+  // then the estimate prices what is left at the Yes price.
+  const feeRate = predictionFeeRate();
+  const { order, fee } = splitSpend(AMOUNT, feeRate);
+  const contracts = (() => {
+    try {
+      return estimateQuote({ pricing: { buyYesPriceUsd: Math.round(picked.yes * 1e6), buyNoPriceUsd: null, sellYesPriceUsd: null, sellNoPriceUsd: null } } as RawMarket, "yes", order).contracts;
+    } catch {
+      return order / picked.yes;
+    }
+  })();
   const closes = new Date(data.closes).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
@@ -114,6 +126,12 @@ export function PredictionCard() {
             <dt>Pays if right</dt>
             <dd className="ui-mono ui-up">{contracts.toFixed(2)} USDC</dd>
           </div>
+          {fee > 0 && (
+            <div>
+              <dt>{brand.name} fee {fmtRate(feeRate)}</dt>
+              <dd className="ui-mono">{fee.toFixed(2)} USDC</dd>
+            </div>
+          )}
         </dl>
       </div>
       <div className="ui-foot">

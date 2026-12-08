@@ -43,7 +43,7 @@ export function AssetIcon({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={url}
-          alt=""
+          alt={src ? symbol : ""}
           width={size}
           height={size}
           loading="lazy"

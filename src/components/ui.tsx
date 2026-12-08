@@ -206,9 +206,12 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="flex h-full min-h-16 items-center justify-center px-6 text-center text-[12px] leading-relaxed text-faint">{children}</div>;
 }
 
-/** A small sheet that floats over the terminal, anchored by its caller. */
-export function Sheet({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`slip-in absolute z-40 border border-line-strong bg-panel shadow-[0_24px_48px_-16px_rgb(0_0_0/0.75)] ${className}`}>{children}</div>;
+/**
+ * A small sheet that floats over the terminal, anchored by its caller. `top` lifts it, on phones, above the order
+ * sheet (MobileSheet, z-50), for sheets the order slip opens itself (connect, get started, add funds).
+ */
+export function Sheet({ children, className = "", top = false }: { children: React.ReactNode; className?: string; top?: boolean }) {
+  return <div className={`slip-in absolute z-40 ${top ? "max-md:z-[60]" : ""} border border-line-strong bg-panel shadow-[0_24px_48px_-16px_rgb(0_0_0/0.75)] ${className}`}>{children}</div>;
 }
 
 /** Closes a sheet when the user clicks outside `ref` or presses Escape. */

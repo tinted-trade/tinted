@@ -106,8 +106,10 @@ export function TradeTicket() {
   const missing = need - bal.free;
   const fillable = !!meta && !!calc && calc.qty > 0 && calc.est != null && (t.type !== "limit" || limitNum > 0);
   const action: { label: string; run: () => void } | null = (() => {
-    if (!privateMode || !meta) return null;
-    if (account.need === "connect" || (account.need === "create-desk" && !main)) return { label: "Connect wallet", run: () => openMoney("connect") };
+    if (!meta) return null;
+    // Trading from your own wallet needs only the connect; everything after it is for the Tinted wallet.
+    if (account.need === "connect" || (privateMode && account.need === "create-desk" && !main)) return { label: "Connect wallet", run: () => openMoney("connect") };
+    if (!privateMode) return null;
     if (account.need === "create-desk") return { label: "Get started", run: () => getStarted(main, fillable && missing > 0 ? { prefill: suggestTopUp(missing), returnTo: "order" } : undefined) };
     if (!fillable) return null;
     if (jobOpen(job) && missing > 1e-6) return { label: job!.state === "stopped" ? "Continue adding funds" : "Adding funds", run: () => openMoney("add") };
@@ -124,18 +126,23 @@ export function TradeTicket() {
     return null;
   })();
 
+  // Take profit and stop loss must sit on the right side of entry. Checked before a wallet is connected too.
+  const protectProblem = (() => {
+    if (!t.protect || !calc?.ref) return null;
+    if (tpNum && (isBuy ? tpNum <= calc.ref : tpNum >= calc.ref)) return `Take profit ${isBuy ? "above" : "below"} entry`;
+    if (slNum && (isBuy ? slNum >= calc.ref : slNum <= calc.ref)) return `Stop loss ${isBuy ? "below" : "above"} entry`;
+    return null;
+  })();
+
   const problem = (() => {
     if (!meta) return "Loading market";
-    if (account.need === "connect") return "Connect a wallet";
+    if (account.need === "connect") return "Connect wallet";
     if (account.need === "create-desk") return "Create your Tinted wallet";
     if (!calc || calc.qty <= 0) return "Enter a size";
     if (account.need === "unlock-desk") return "Unlock your Tinted wallet";
     if (t.type === "limit" && !(limitNum > 0)) return "Enter a limit price";
     if (calc.est == null) return "Not enough liquidity";
-    if (t.protect && calc.ref) {
-      if (tpNum && (isBuy ? tpNum <= calc.ref : tpNum >= calc.ref)) return `Take profit ${isBuy ? "above" : "below"} entry`;
-      if (slNum && (isBuy ? slNum >= calc.ref : slNum <= calc.ref)) return `Stop loss ${isBuy ? "below" : "above"} entry`;
-    }
+    if (protectProblem) return protectProblem;
     if (need > bal.free + 1e-6) return "Not enough USDC";
     return plan.problem;
   })();
@@ -400,6 +407,8 @@ export function TradeTicket() {
             />
           </div>
         )}
+        {/* The order button names this itself; while it does something else (connect, add funds), say it here. */}
+        {protectProblem && (action || problem !== protectProblem) && <p className="text-[11.5px] text-warn">{protectProblem}</p>}
       </div>
 
       <div className="mt-4 border-t border-line pt-2">

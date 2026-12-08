@@ -21,3 +21,4 @@ next-env.d.ts
 /scripts/token/log/
 /scripts/token/payouts.json
 /scripts/token/flight-claims.json
+/.token-modules/

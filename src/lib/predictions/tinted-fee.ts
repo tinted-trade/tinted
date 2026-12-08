@@ -24,12 +24,12 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { brand } from "@/brand";
-import { FEE_WALLET, PREDICTIONS_FEE_RATE, feeMicro } from "@/lib/fees";
+import { FEE_WALLET, feeMicro } from "@/lib/fees";
 import { compile, confirm, explainSimulation, simulate, type TxSigner } from "@/lib/solana/tx";
 import { createPredictionsApi, USDC_MINT, type RawHistoryEvent, type RawOrderBuild } from "./api";
 
-/** The prediction fee rate in force: 0 when no fee wallet is configured. */
-export const predictionFeeRate = () => (FEE_WALLET ? PREDICTIONS_FEE_RATE : 0);
+/** The prediction fee rate in force (defined in src/lib/fees.ts so light pages can read it too). */
+export { predictionFeeRate } from "@/lib/fees";
 
 interface PlacedOrder {
   id: string;

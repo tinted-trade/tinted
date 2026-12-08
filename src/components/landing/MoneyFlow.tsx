@@ -235,10 +235,7 @@ export function MoneyFlow() {
 
         <div className={`mf-wallet mf-wallet-tinted ${s.filter === "tinted" ? "is-on" : ""}`}>
           <div className="mf-wallet-head">
-            <span>
-              <span className="dot" aria-hidden="true" />
-              {brand.walletName}
-            </span>
+            <span>{brand.walletName}</span>
             <span className="addr">{TINTED}</span>
           </div>
           <div className="mf-bal">

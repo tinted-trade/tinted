@@ -28,6 +28,9 @@ export const FLIGHT_BUILDER: string | null = process.env.NEXT_PUBLIC_TINTED_FLIG
 /** Owner address of the treasury that receives prediction fees in USDC. Unset means no prediction fee. */
 export const FEE_WALLET: string | null = process.env.NEXT_PUBLIC_TINTED_FEE_WALLET || null;
 
+/** The prediction fee rate in force: 0 when no fee wallet is configured. */
+export const predictionFeeRate = () => (FEE_WALLET ? PREDICTIONS_FEE_RATE : 0);
+
 /** "0.05%", "1%": a rate as people read it. */
 export function fmtRate(rate: number): string {
   return `${Number((rate * 100).toFixed(4))}%`;

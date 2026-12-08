@@ -92,7 +92,7 @@ export function EventPalette() {
           <span className="hidden text-right sm:block">Volume</span>
         </div>
       }
-      footer={found ? `${rows.length} events on Jupiter` : "Searching"}
+      footer={found ? `${rows.length} ${rows.length === 1 ? "event" : "events"} on Jupiter` : "Searching"}
     >
       {err && <div className="px-4 py-8 text-center text-[12.5px] text-faint">{err}</div>}
       {!err && found && rows.length === 0 && <div className="px-4 py-8 text-center text-[12.5px] text-faint">No event matches</div>}

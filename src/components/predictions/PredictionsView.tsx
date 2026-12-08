@@ -121,7 +121,16 @@ export function PredictionsView() {
       ) : (
         sheet &&
         sel && (
-          <MobileSheet onClose={() => setSheet(false)} title={<span className="truncate">{sel.event.title}</span>}>
+          <MobileSheet
+            onClose={() => setSheet(false)}
+            title={
+              // The slip shows the event title in full; the header names only the kind of market.
+              <>
+                <AssetIcon symbol={sel.event.title} src={sel.event.imageUrl} square size={18} />
+                <span className="truncate capitalize">{sel.event.category || "Prediction"}</span>
+              </>
+            }
+          >
             {slip}
           </MobileSheet>
         )
@@ -183,7 +192,7 @@ function EventCard({
       </div>
       {ev.markets.length > shown.length && (
         <button onClick={() => usePredictionsUi.getState().setFocus(ev)} className="pt-1 text-[10.5px] text-faint transition-colors hover:text-text max-md:flex max-md:min-h-11 max-md:items-center max-md:text-[12px]">
-          {ev.markets.length - shown.length} more outcomes
+          {ev.markets.length - shown.length} more {ev.markets.length - shown.length === 1 ? "outcome" : "outcomes"}
         </button>
       )}
     </article>
@@ -240,7 +249,7 @@ function PredictionSlip({ sel, onSide }: { sel: Sel | null; onSide: (s: Predicti
   const plan = planPrediction(amt, currentCtx(active.signer, active.address, main));
   const problem =
     active.need === "connect"
-      ? "Connect a wallet"
+      ? "Connect wallet"
       : active.need === "create-desk"
         ? "Create your Tinted wallet"
         : active.need === "unlock-desk"
@@ -252,10 +261,10 @@ function PredictionSlip({ sel, onSide }: { sel: Sel | null; onSide: (s: Predicti
               : plan.problem;
   // Without an account or funds the button does the next thing itself, as on the perps ticket.
   const nextStep: { label: string; run: () => void } | null =
-    active.mode !== "desk"
-      ? null
-      : active.need === "connect" || (active.need === "create-desk" && !main)
-        ? { label: "Connect wallet", run: () => openMoney("connect") }
+    active.need === "connect" || (active.mode === "desk" && active.need === "create-desk" && !main)
+      ? { label: "Connect wallet", run: () => openMoney("connect") }
+      : active.mode !== "desk"
+        ? null
         : active.need === "create-desk"
           ? { label: "Get started", run: () => getStarted(main) }
           : active.need === "unlock-desk"
@@ -360,6 +369,7 @@ function PredictionSlip({ sel, onSide }: { sel: Sel | null; onSide: (s: Predicti
       <div className="mt-4 border-t border-line pt-2">
         <Row k="Contracts" v={contracts == null ? "-" : `${quote ? "" : "about "}${fmtSize(contracts, 2)}`} />
         <Row k="Pays if right" v={contracts == null ? "-" : fmtUsd(contracts)} tone="up" />
+        {quote?.tintedFeeUsd ? <Row k={`Tinted fee ${fmtRate(predictionFeeRate())}`} v={fmtUsd(quote.tintedFeeUsd, 3)} tone="muted" /> : null}
         {quoteErr && <p className="mt-1 text-[11px] text-warn">{quoteErr}</p>}
       </div>
       {nextStep ? (

@@ -280,7 +280,7 @@ export function AccountBand() {
       </div>
 
       {sheet && sheet !== "balance" && sheet !== "wallet" && (
-        <Sheet className="left-2 right-2 top-[calc(100%+1px)] sm:left-auto sm:right-4">
+        <Sheet top className="left-2 right-2 top-[calc(100%+1px)] sm:left-auto sm:right-4">
           {sheet === "connect" && <ConnectList onDone={close} />}
           {sheet === "start" && <StartOptions onDone={close} />}
           {sheet === "unlock" && <PassphraseUnlock onDone={close} />}

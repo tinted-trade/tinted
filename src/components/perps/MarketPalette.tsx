@@ -116,7 +116,7 @@ export function MarketPalette() {
           <span className="hidden text-right sm:block">Volume</span>
         </div>
       }
-      footer={order.length ? `${rows.length} markets on Phoenix` : "Loading markets"}
+      footer={order.length ? `${rows.length} ${rows.length === 1 ? "market" : "markets"} on Phoenix` : "Loading markets"}
     >
       {rows.length === 0 && (
         <div className="px-4 py-8 text-center text-[12.5px] text-faint">{order.length ? "No market matches" : "Loading markets"}</div>
