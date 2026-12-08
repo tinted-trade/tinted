@@ -84,12 +84,16 @@ export const token = {
     predictionsRate: TINTED_FEES.predictionsRate,
     toBuyback: 1,
   },
-  /** The token's own trading fee on Meteora, in basis points of volume. The parts add up to the total. */
+  /**
+   * The token's own trading fee on Meteora, in basis points of volume. The parts add up to the total:
+   * buyback and burn, the week's top traders on the leaderboard (paid in SOL to their Tinted wallets), Meteora, team.
+   */
   tradingFee: {
     totalBps: 300,
     buybackBps: 50,
+    tradersBps: 50,
     meteoraBps: 60,
-    teamBps: 190,
+    teamBps: 140,
   },
   /** Holder discount on Tinted's fees for $TINTED held in the Tinted wallet. Not built yet. */
   holderDiscount: { planned: true },

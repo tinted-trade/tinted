@@ -161,8 +161,8 @@ fill (`src/lib/predictions/tinted-fee.ts`). Both show in the order ticket before
 They switch on once the builder account is registered on mainnet and its address is set
 (`NEXT_PUBLIC_TINTED_FLIGHT_BUILDER`, `NEXT_PUBLIC_TINTED_FEE_WALLET`); until then the code charges
 nothing. Every product fee goes to buying back and burning $TINTED, the planned token, whose own 3%
-trading fee splits 0.5% buyback, 0.6% Meteora and 1.9% team. The model is on `/token`. The token is
-not launched and the buyback keeper is not built yet.
+trading fee splits 0.5% buyback, 0.5% to the week's top traders, 0.6% Meteora and 1.4% team. The
+model is on `/token`. The token is not launched and the buyback keeper is not built yet.
 
 Users also pay Privacy Cash's withdrawal fee (0.35% + 0.376 USDC at the time of writing, minimum
 withdrawal 2 USDC), Phoenix's trading fees and Solana network fees. Jupiter's smallest prediction

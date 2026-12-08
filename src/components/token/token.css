@@ -1,8 +1,14 @@
 /*
  * /token. Builds on landing.css (header, tape, type, sections) and the tokens.
  * Ember appears only where it means Tinted itself: $TINTED, the buyback and the burn.
- * Everything else is paper stepping darker, like window film (bands, rails, bars).
+ * The top traders' share is the same ember, darker (--tk-traders), so it reads as Tinted's
+ * but never as the burn. Everything else is paper stepping darker, like window film (bands, rails, bars).
  */
+
+.tk {
+  --tk-traders: color-mix(in srgb, var(--t-accent) 52%, var(--t-bg));
+  --tk-traders-ink: color-mix(in srgb, var(--t-accent) 78%, var(--t-text));
+}
 
 /* ---------- Marks ---------- */
 
@@ -28,6 +34,12 @@
 
 .tk-tmark-faint {
   color: var(--t-faint);
+}
+
+.tk-podium {
+  display: block;
+  flex: none;
+  color: var(--tk-traders-ink);
 }
 
 /* ---------- Hero ---------- */
@@ -264,6 +276,14 @@
   background: var(--t-accent);
 }
 
+.ff-card.is-traders {
+  border-color: color-mix(in srgb, var(--t-accent) 22%, var(--t-line));
+}
+
+.ff-slot.is-dst .ff-card.is-traders::before {
+  background: var(--tk-traders);
+}
+
 .ff-card-head {
   display: flex;
   align-items: center;
@@ -364,6 +384,10 @@
   border-color: color-mix(in srgb, var(--t-accent) 50%, var(--t-line));
 }
 
+.ff-tag.is-traders {
+  border-color: color-mix(in srgb, var(--t-accent) 28%, var(--t-line));
+}
+
 /* Bands fade in one after another; dots run along them while on screen. */
 .ff.is-wait .ff-ribbon,
 .ff.is-wait .ff-tag {
@@ -410,6 +434,10 @@
 
 .ff-dots.is-burn {
   stroke: var(--t-accent);
+}
+
+.ff-dots.is-traders {
+  stroke: color-mix(in srgb, var(--tk-traders-ink) 75%, transparent);
 }
 
 .ff-dots.is-meteora,
@@ -473,6 +501,11 @@
 .sp-seg.is-burn {
   background: var(--t-accent);
   color: var(--t-accent-ink);
+}
+
+.sp-seg.is-traders {
+  background: var(--tk-traders);
+  color: var(--t-text);
 }
 
 .sp-seg.is-meteora {
@@ -558,7 +591,7 @@
   margin: 28px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: var(--t-gutter);
 }
 
@@ -578,6 +611,10 @@
 
 .is-burn > .sp-swatch {
   background: var(--t-accent);
+}
+
+.is-traders > .sp-swatch {
+  background: var(--tk-traders);
 }
 
 .is-meteora > .sp-swatch {
@@ -610,6 +647,12 @@
 .sp-legend p {
   margin: 6px 0 0;
   color: var(--t-muted);
+}
+
+/* A link inside a note takes the note's size. */
+.tk .l-note .l-link {
+  font-size: inherit;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Buyback loop ---------- */
@@ -876,6 +919,11 @@
     margin-top: 12px;
   }
 
+  .sp-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
   .tk-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -904,6 +952,11 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 2%;
+  }
+
+  /* Same widths as V.dst in FeeFlow.tsx: buyback and burn wider, three equal shares. */
+  .ff-row.is-dst {
+    grid-template-columns: 31% repeat(3, minmax(0, 1fr));
   }
 
   .ff-card.is-compact {

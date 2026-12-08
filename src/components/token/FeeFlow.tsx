@@ -1,15 +1,15 @@
 "use client";
 
 import { bpsLabel, rateLabel, token } from "@/lib/token";
-import { PartnerMark, TokenMark } from "./marks";
+import { PartnerMark, PodiumMark, TokenMark } from "./marks";
 import { useReveal } from "./useReveal";
 
 /*
  * Where every fee goes, as a Sankey. Three sources on one side (perps on Phoenix,
- * predictions on Jupiter, $TINTED trading on Meteora), three destinations on the
- * other (buyback and burn, Meteora, team). A band's thickness is the share of its
- * source's fee, not volume: both product fees are one full band into buyback and
- * burn, the token's 3% splits into 0.5 / 0.6 / 1.9.
+ * predictions on Jupiter, $TINTED trading on Meteora), four destinations on the
+ * other (buyback and burn, top traders, Meteora, team). A band's thickness is the
+ * share of its source's fee, not volume: both product fees are one full band into
+ * buyback and burn, the token's 3% splits into 0.5 / 0.5 / 0.6 / 1.4.
  *
  * The SVG draws the bands and the dots that run along them; the cards are HTML laid
  * over it at the same coordinates (percent of the viewBox), so text stays crisp at
@@ -18,7 +18,7 @@ import { useReveal } from "./useReveal";
  */
 
 type Src = "perps" | "pred" | "token";
-type Dst = "burn" | "meteora" | "team";
+type Dst = "burn" | "traders" | "meteora" | "team";
 type Flow = { from: Src; to: Dst; share: number; label: string };
 
 const fee = token.tradingFee;
@@ -26,6 +26,7 @@ const FLOWS: Flow[] = [
   { from: "perps", to: "burn", share: token.productFees.toBuyback, label: "100%" },
   { from: "pred", to: "burn", share: token.productFees.toBuyback, label: "100%" },
   { from: "token", to: "burn", share: fee.buybackBps / fee.totalBps, label: bpsLabel(fee.buybackBps) },
+  { from: "token", to: "traders", share: fee.tradersBps / fee.totalBps, label: bpsLabel(fee.tradersBps) },
   { from: "token", to: "meteora", share: fee.meteoraBps / fee.totalBps, label: bpsLabel(fee.meteoraBps) },
   { from: "token", to: "team", share: fee.teamBps / fee.totalBps, label: bpsLabel(fee.teamBps) },
 ];
@@ -59,25 +60,43 @@ function layout(src: Record<Src, Box>, dst: Record<Dst, Box>, unit: number): Ban
   return bands;
 }
 
-/** Wide: sources left, destinations right. Units are the viewBox's. */
+/**
+ * Wide: sources left, destinations right. Units are the viewBox's.
+ * Sources spread evenly down the full height; buyback and burn is the tall card on top,
+ * the three token-only shares are equal small cards under it, all with 24-unit gaps.
+ */
 const H = {
   w: 1200,
-  h: 700,
+  h: 784,
   x0: 300,
   x1: 900,
-  src: { perps: { start: 0, size: 200 }, pred: { start: 250, size: 200 }, token: { start: 500, size: 200 } } as Record<Src, Box>,
-  dst: { burn: { start: 0, size: 400 }, meteora: { start: 430, size: 120 }, team: { start: 580, size: 120 } } as Record<Dst, Box>,
+  src: { perps: { start: 0, size: 200 }, pred: { start: 292, size: 200 }, token: { start: 584, size: 200 } } as Record<Src, Box>,
+  dst: {
+    burn: { start: 0, size: 400 },
+    traders: { start: 424, size: 104 },
+    meteora: { start: 552, size: 104 },
+    team: { start: 680, size: 104 },
+  } as Record<Dst, Box>,
   unit: 104,
 };
 
-/** Narrow: sources on top, destinations below, three equal columns with 2% gaps. */
+/**
+ * Narrow: sources on top, destinations below, with 2% gaps. Sources are three equal columns;
+ * destinations are buyback and burn at 31% (it takes three bands) and three equal 21% columns.
+ * .ff-row.is-dst in token.css uses the same widths.
+ */
 const V = {
   w: 360,
   h: 240,
   y0: 0,
   y1: 240,
   src: { perps: { start: 0, size: 115.2 }, pred: { start: 122.4, size: 115.2 }, token: { start: 244.8, size: 115.2 } } as Record<Src, Box>,
-  dst: { burn: { start: 0, size: 115.2 }, meteora: { start: 122.4, size: 115.2 }, team: { start: 244.8, size: 115.2 } } as Record<Dst, Box>,
+  dst: {
+    burn: { start: 0, size: 111.6 },
+    traders: { start: 118.8, size: 75.6 },
+    meteora: { start: 201.6, size: 75.6 },
+    team: { start: 284.4, size: 75.6 },
+  } as Record<Dst, Box>,
   unit: 48,
 };
 
@@ -160,7 +179,7 @@ function SourceCard({ id, compact }: { id: Src; compact?: boolean }) {
       name={`${token.symbol} trades`}
       value={bpsLabel(fee.totalBps)}
       sub="of volume"
-      foot="Split three ways"
+      foot="Split four ways"
     />
   );
 }
@@ -185,6 +204,18 @@ function DestCard({ id, compact }: { id: Dst; compact?: boolean }) {
                 [`${token.symbol} volume`, bpsLabel(fee.buybackBps)],
               ]
         }
+      />
+    );
+  if (id === "traders")
+    return (
+      <Card
+        compact={compact}
+        small
+        tone="traders"
+        head={<PodiumMark />}
+        name="Top traders"
+        value={bpsLabel(fee.tradersBps)}
+        sub="of token volume, in SOL"
       />
     );
   if (id === "meteora")
@@ -218,7 +249,7 @@ function Card({
   sub: string;
   foot?: string;
   rows?: [string, string][];
-  tone?: "burn";
+  tone?: "burn" | "traders";
   small?: boolean;
   compact?: boolean;
 }) {
@@ -256,6 +287,11 @@ function Defs({ dir }: { dir: "h" | "v" }) {
         <stop offset="0" style={{ stopColor: "var(--t-text)", stopOpacity: 0.16 }} />
         <stop offset="0.55" style={{ stopColor: "var(--t-accent)", stopOpacity: 0.28 }} />
         <stop offset="1" style={{ stopColor: "var(--t-accent)", stopOpacity: 0.5 }} />
+      </linearGradient>
+      <linearGradient id={`ff-traders-${dir}`} gradientUnits="userSpaceOnUse" {...g}>
+        <stop offset="0" style={{ stopColor: "var(--t-text)", stopOpacity: 0.14 }} />
+        <stop offset="0.55" style={{ stopColor: "var(--t-accent)", stopOpacity: 0.16 }} />
+        <stop offset="1" style={{ stopColor: "var(--t-accent)", stopOpacity: 0.3 }} />
       </linearGradient>
       <linearGradient id={`ff-meteora-${dir}`} gradientUnits="userSpaceOnUse" {...g}>
         <stop offset="0" style={{ stopColor: "var(--t-text)", stopOpacity: 0.16 }} />
@@ -310,7 +346,8 @@ export function FeeFlow() {
     <div ref={ref} className={`ff${state}`}>
       <p className="sr-only">
         Perps fee {perpsRate} and predictions fee {predRate}: 100% to buyback and burn. Token fee {bpsLabel(fee.totalBps)}:{" "}
-        {bpsLabel(fee.buybackBps)} buyback and burn, {bpsLabel(fee.meteoraBps)} Meteora, {bpsLabel(fee.teamBps)} team.
+        {bpsLabel(fee.buybackBps)} buyback and burn, {bpsLabel(fee.tradersBps)} top traders, {bpsLabel(fee.meteoraBps)} Meteora,{" "}
+        {bpsLabel(fee.teamBps)} team.
       </p>
 
       {/* Wide: left to right */}
@@ -352,7 +389,7 @@ export function FeeFlow() {
         <svg viewBox={`0 0 ${V.w} ${V.h}`} className="ff-svg">
           <Bands dir="v" />
         </svg>
-        <div className="ff-row">
+        <div className="ff-row is-dst">
           {(Object.keys(V.dst) as Dst[]).map((id) => (
             <DestCard key={id} id={id} compact />
           ))}

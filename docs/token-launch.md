@@ -10,7 +10,8 @@ Fixed, and checked against the chain before the token is created:
 - Name Tinted, ticker TINTED, supply 1,000,000,000, 6 decimals. Nobody can mint more or change the metadata.
 - Meteora Dynamic Bonding Curve, quote SOL, pump style curve: 79.3% of the supply is sold on the curve.
 - Trading fee 3% in SOL, on the curve and in the Meteora pool it graduates to.
-  Meteora keeps 0.6% of volume. The treasury claims the other 2.4%: 0.5% of volume buys back and burns $TINTED, 1.9% is the team's.
+  Meteora keeps 0.6% of volume. The treasury claims the other 2.4%: 0.5% of volume buys back and burns $TINTED,
+  0.5% goes to the week's top traders on the Tinted leaderboard, in SOL to their Tinted wallets, and 1.4% is the team's.
 - The graduated pool's liquidity is locked for good. Its fees go to the treasury too.
 - 100% of product revenue (the Phoenix Flight builder fee and the 1% prediction fee) buys back and burns $TINTED.
 
@@ -88,8 +89,16 @@ In order, it:
 2. withdraws the Phoenix Flight builder fees from the treasury's Phoenix account to its USDC account
 3. buys back and burns $TINTED with 5/24 of the claimed fees (0.5% of volume), in SOL
 4. buys back and burns $TINTED with all USDC in the treasury: the 1% prediction fee and the builder fees
-5. pays the team 19/24 of the claimed fees (1.9% of volume), in SOL, to the wallet in `TINTED_TEAM_ADDRESS`
+5. pays the team 14/24 of the claimed fees (1.4% of volume), in SOL, to the wallet in `TINTED_TEAM_ADDRESS`
    (`--team <address>` pays another wallet)
+6. keeps 5/24 of the claimed fees (0.5% of volume) in the treasury as the top traders' reserve
+
+`scripts/token/leaderboard.mjs` pays that reserve out each week, in SOL, to the week's top traders. It is a dry run
+unless the owner adds `--send`:
+```
+node scripts/token/leaderboard.mjs            dry run: who gets what
+node scripts/token/leaderboard.mjs --send     owner only
+```
 
 Anything worth less than $20 waits for a later run (`--min-usd` changes that). Keep about 0.02 SOL in the treasury for
 network fees; the keeper always leaves 0.01 SOL there.

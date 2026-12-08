@@ -7,12 +7,13 @@ import { Settings } from "./Settings";
 import { WalletButton } from "./WalletButton";
 import { useMinWidth } from "@/lib/ui-store";
 
-export type View = "perps" | "predictions" | "portfolio";
+export type View = "perps" | "predictions" | "portfolio" | "leaderboard";
 
 const TABS: { view: View; href: string; label: string }[] = [
   { view: "perps", href: "/trade", label: "Perps" },
   { view: "predictions", href: "/trade/predictions", label: "Predictions" },
   { view: "portfolio", href: "/trade/portfolio", label: "Portfolio" },
+  { view: "leaderboard", href: "/trade/leaderboard", label: "Leaderboard" },
 ];
 
 export function TopBar({ view }: { view: View }) {

@@ -1,13 +1,14 @@
 "use client";
 
 import { bpsLabel, token } from "@/lib/token";
-import { PartnerMark, TokenMark } from "./marks";
+import { PartnerMark, PodiumMark, TokenMark } from "./marks";
 import { useReveal } from "./useReveal";
 
 /**
  * The 3% fee on every $TINTED trade, as one bar cut like window film: the burn
- * share in ember, Meteora's and the team's in paper stepping darker. Values are
- * written on the bar and in the legend, so nothing depends on colour alone.
+ * share in ember, the top traders' in a darker ember, Meteora's and the team's in
+ * paper stepping darker. Values are written on the bar and in the legend, so
+ * nothing depends on colour alone.
  */
 export function SplitBar() {
   const { ref, cls: state } = useReveal<HTMLDivElement>(0.3);
@@ -19,6 +20,13 @@ export function SplitBar() {
       name: "Buyback and burn",
       icon: <TokenMark size={18} />,
       text: "Bought back and burned.",
+    },
+    {
+      key: "traders",
+      bps: fee.tradersBps,
+      name: "Top traders",
+      icon: <PodiumMark />,
+      text: "The week’s top traders, in SOL.",
     },
     {
       key: "meteora",

@@ -189,6 +189,14 @@ export function TokenPage() {
               <p className="l-how-copy">Paid on every {token.symbol} trade.</p>
             </div>
             <SplitBar />
+            <div className="l-grid l-how-foot">
+              <p className="l-note">
+                {bpsLabel(fee.tradersBps)} of token volume goes to the week’s top traders, in SOL.{" "}
+                <Link href="/trade/leaderboard" className="l-link">
+                  Leaderboard
+                </Link>
+              </p>
+            </div>
           </div>
         </section>
 

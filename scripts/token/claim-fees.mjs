@@ -15,8 +15,9 @@
  *   --env-file, --rpc    as in launch.mjs
  *
  * Meteora keeps a fifth of the 3% fee before anything is claimable. What arrives is 2.4% of volume, and the
- * script prints how that divides by the token's terms: 0.5% of volume to $TINTED buybacks, 1.9% to the team.
- * Nothing is paid on from here: keeper.mjs spends the buyback part and pays the team its part.
+ * script prints how that divides by the token's terms: 0.5% of volume to $TINTED buybacks, 0.5% to the week's top
+ * traders, 1.4% to the team. Nothing is paid on from here: keeper.mjs spends the buyback part and pays the team its part,
+ * and leaderboard.mjs pays the top traders theirs.
  * Sent claims are added to scripts/token/claims.json; every run, dry runs included, to scripts/token/log/claim-fees.json.
  */
 import { join } from "node:path";
@@ -32,7 +33,7 @@ const { ComputeBudgetProgram, Connection, Keypair, PublicKey, TransactionMessage
 const { getAssociatedTokenAddressSync } = tools("@solana/spl-token");
 
 // Of the 2.4% of volume that is claimed here, by the token's terms (in tenths of a percent of volume).
-const PARTS = [["$TINTED buybacks", 5n], ["team", 19n]];
+const PARTS = [["$TINTED buybacks", 5n], ["top traders", 5n], ["team", 14n]];
 const CLAIMS = join(HERE, "claims.json");
 
 const send = flag("send");

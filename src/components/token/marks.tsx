@@ -29,3 +29,13 @@ export function TokenMark({ size = 18, tone = "ember" }: { size?: number; tone?:
     </span>
   );
 }
+
+/** Three steps of a podium: the week's top traders. */
+export function PodiumMark({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true" className="tk-podium">
+      <path d="M1.5 16.5V10h5V5.5h5V8h5v8.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" fill="none" />
+      <path d="M6.5 10v6.5M11.5 8v8.5" stroke="currentColor" strokeWidth="1.4" fill="none" />
+    </svg>
+  );
+}

@@ -19,6 +19,7 @@ import { TradeTicket } from "./perps/TradeTicket";
 import { Ledger } from "./perps/Ledger";
 import { PredictionsView } from "./predictions/PredictionsView";
 import { Portfolio } from "./portfolio/Portfolio";
+import { Leaderboard } from "./leaderboard/Leaderboard";
 import { Toasts } from "./Toasts";
 import { StatusBar } from "./StatusBar";
 import { useMarketFeeds, useSymbolFeeds } from "@/lib/perps/feeds";
@@ -129,7 +130,13 @@ function PhonePerps() {
  */
 export function Terminal() {
   const path = usePathname() ?? "";
-  const view: View = path.startsWith("/trade/predictions") ? "predictions" : path.startsWith("/trade/portfolio") ? "portfolio" : "perps";
+  const view: View = path.startsWith("/trade/predictions")
+    ? "predictions"
+    : path.startsWith("/trade/portfolio")
+      ? "portfolio"
+      : path.startsWith("/trade/leaderboard")
+        ? "leaderboard"
+        : "perps";
   const wide = useMinWidth(1120);
   const tablet = useMinWidth(768);
   const palette = usePalette((s) => s.open);
@@ -169,6 +176,8 @@ export function Terminal() {
           </div>
         ) : view === "portfolio" ? (
           <Portfolio />
+        ) : view === "leaderboard" ? (
+          <Leaderboard />
         ) : (
           <PredictionsView />
         )}

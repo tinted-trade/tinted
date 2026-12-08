@@ -4,7 +4,8 @@
  *   2. withdraws the Phoenix Flight builder fees to the treasury's USDC account (flight-fees.mjs)
  *   3. reads the treasury's USDC: the 1% prediction fee and the builder fees
  *   4. buys back and burns $TINTED (buy-and-burn.mjs) with all product revenue and 5/24 of the claimed trading fees
- *   5. pays the team 19/24 of the claimed trading fees
+ *   5. pays the team 14/24 of the claimed trading fees
+ *   The top traders' 5/24 stays in the treasury until scripts/token/leaderboard.mjs pays it out each week.
  *
  * A dry run by default. It prints the plan and simulates every step, nothing is signed or sent:
  *   node scripts/token/keeper.mjs --modules <folder>
@@ -22,8 +23,9 @@
  *   --pool <address>         dry runs only: run the token steps against another bonding curve pool, to check the path
  *   --modules, --env-file, --rpc   as in launch.mjs
  *
- * Shares, by the token's terms: of the 2.4% of volume claimed, 0.5% (5/24) buys back and burns, 1.9% (19/24) is the
- * team's. 100% of product revenue (Flight builder fee, prediction fee) buys back and burns. All USDC in the treasury
+ * Shares, by the token's terms: of the 2.4% of volume claimed, 0.5% (5/24) buys back and burns, 0.5% (5/24) goes to the
+ * week's top traders (leaderboard.mjs) and 1.4% (14/24) is the team's. The keeper never touches the traders' part; it
+ * keeps that much SOL in the treasury. 100% of product revenue (Flight builder fee, prediction fee) buys back and burns. All USDC in the treasury
  * counts as product revenue.
  *
  * Never pays twice. What is owed is worked out from scripts/token/claims.json (every claim) less what
@@ -46,7 +48,7 @@ const PAYOUTS = join(HERE, "payouts.json");
 /** SOL the treasury keeps for network fees and token accounts. */
 const RESERVE = 10_000_000n;
 // Of the 2.4% of volume claimed (in tenths of a percent of volume).
-const BUYBACK_PARTS = 5n, TEAM_PARTS = 19n, ALL_PARTS = 24n;
+const BUYBACK_PARTS = 5n, TRADERS_PARTS = 5n, TEAM_PARTS = 14n, ALL_PARTS = 24n;
 
 const send = flag("send");
 for (const name of ["simulate-as", "sol-price", "pool"]) if (send && option(name)) stop(`--${name} is for dry runs.`);
@@ -323,9 +325,13 @@ try {
   };
   const buybackSol = owed(BUYBACK_PARTS, buybackSpent);
   const teamSol = owed(TEAM_PARTS, teamPaid);
+  // The top traders' share not paid out yet: leaderboard.mjs pays it, the keeper leaves it in the treasury.
+  const tradersPaid = readJson(join(HERE, "leaderboard-payouts.json"), { weeks: [] }).weeks.reduce((n, w) => n + sum(w.payouts, "lamports"), 0n);
+  const tradersHeld = owed(TRADERS_PARTS, tradersPaid);
   console.log(`   trading fees claimed, all runs   ${solText(claimed, 6)} SOL${send ? "" : " (with this run's claim)"}`);
   console.log(`   buyback share 5/24               ${solText((claimed * BUYBACK_PARTS) / ALL_PARTS, 6)} SOL, ${solText(buybackSpent, 6)} already spent`);
-  console.log(`   team share 19/24                 ${solText((claimed * TEAM_PARTS) / ALL_PARTS, 6)} SOL, ${solText(teamPaid, 6)} already paid`);
+  console.log(`   top traders share 5/24           ${solText((claimed * TRADERS_PARTS) / ALL_PARTS, 6)} SOL, ${solText(tradersPaid, 6)} already paid (leaderboard.mjs), ${solText(tradersHeld, 6)} kept`);
+  console.log(`   team share 14/24                 ${solText((claimed * TEAM_PARTS) / ALL_PARTS, 6)} SOL, ${solText(teamPaid, 6)} already paid`);
   console.log(`   product revenue in the treasury  ${usdcText(usdcNow)} USDC${!send && withdrawn > 0n ? ` (with this run's Flight withdrawal)` : ""}`);
   const doSol = launched && buybackSol > 0n && buybackSol >= minLamports;
   const doUsdc = launched && usdcNow > 0n && Number(usdcNow) / 1e6 >= minUsd;
@@ -338,10 +344,10 @@ try {
   line(doTeam, `pay the team ${solText(teamSol, 6)} SOL (${usd(solUsd(teamSol))})`, why(teamSol, false));
   Object.assign(run, { claimed: claimed.toString(), buybackSol: buybackSol.toString(), teamSol: teamSol.toString(), usdc: usdcNow.toString(), doSol, doUsdc, doTeam });
   const needSol = (doSol ? buybackSol : 0n) + (doTeam ? teamSol : 0n);
-  if (needSol > 0n && solNow < needSol + RESERVE) {
+  if (needSol > 0n && solNow < needSol + tradersHeld + RESERVE) {
     failure(
       "the treasury holds the SOL for this",
-      `it holds ${solText(solNow)} SOL${send ? "" : " after the claim"}, the plan needs ${solText(needSol)} and ${solText(RESERVE)} kept for network fees. ` +
+      `it holds ${solText(solNow)} SOL${send ? "" : " after the claim"}, the plan needs ${solText(needSol)}, the top traders' ${solText(tradersHeld)} stays and ${solText(RESERVE)} is kept for network fees. ` +
         "Send the treasury a little SOL for fees, or if it held enough before, check what spent it",
     );
   }
