@@ -133,7 +133,9 @@ const txCache = new Map<string, Promise<ParsedTx | null>>();
 function parsedTx(url: string, signature: string): Promise<ParsedTx | null> {
   let p = txCache.get(signature);
   if (!p) {
-    p = rpc<ParsedTx | null>(url, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]);
+    // Version 1 transactions are on mainnet now; a node that does not know version 1 is asked again for version 0.
+    const read = (version: number) => rpc<ParsedTx | null>(url, "getTransaction", [signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: version, commitment: "confirmed" }]);
+    p = read(1).catch((e: unknown) => (e instanceof Error && /maxSupportedTransactionVersion|version/i.test(e.message) ? read(0) : Promise.reject(e)));
     p.catch(() => txCache.delete(signature));
     txCache.set(signature, p);
   }
