@@ -62,7 +62,6 @@ function BuybackRow({ b }: { b: Buyback }) {
 /** The totals and the log of every buyback. */
 export function BuybackLog() {
   const { buybacks, stats: s } = useBuybacks();
-  const live = token.status === "live";
   return (
     <>
       <dl className="tk-stats">
@@ -101,7 +100,7 @@ export function BuybackLog() {
         ) : (
           <div className="tk-log-empty">
             <TokenMark size={28} tone="faint" />
-            <p>{live ? "The first buyback shows here." : `Buybacks show here once ${token.symbol} is live.`}</p>
+            <p>The first buyback shows here.</p>
           </div>
         )}
       </div>
