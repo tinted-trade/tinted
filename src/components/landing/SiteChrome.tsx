@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { brand } from "@/brand";
+import { token } from "@/lib/token";
+import { CopyButton } from "../token/CopyButton";
 import { LiveTape } from "./Live";
 import { Wordmark } from "./Logo";
 import "./site-chrome.css";
@@ -97,6 +99,13 @@ export function SiteFooter({ page, children }: { page: Page; children?: React.Re
             <XLink className="l-footer-x" />
           </nav>
         </div>
+        {token.mint && (
+          <p className="l-footer-line l-footer-ca">
+            <span>CA</span>
+            <span className="addr">{token.mint}</span>
+            <CopyButton value={token.mint} label="Copy the contract address" />
+          </p>
+        )}
         {brand.hackathon && (
           <p className="l-footer-line">
             <a href={brand.hackathon.href} target="_blank" rel="noopener noreferrer">
