@@ -26,6 +26,9 @@ interface ModeStore {
   /** When USDC was last added to the pool, in ms. */
   lastAddAt: number;
   setLastAddAt(v: number): void;
+  /** Move money in and out of the pool at once, in one piece, instead of spread out. Remembered between visits. */
+  moveNow: boolean;
+  setMoveNow(v: boolean): void;
   /** Before this time (ms) nothing leaves the pool for an order: the random wait after the last deposit. */
   poolReadyAt: number;
   setPoolReadyAt(v: number): void;
@@ -40,6 +43,8 @@ export const useMode = create<ModeStore>()(
       setExtraPrivacy: (v) => set({ extraPrivacy: v }),
       lastAddAt: 0,
       setLastAddAt: (v) => set({ lastAddAt: v }),
+      moveNow: false,
+      setMoveNow: (v) => set({ moveNow: v }),
       poolReadyAt: 0,
       setPoolReadyAt: (v) => set({ poolReadyAt: v }),
     }),

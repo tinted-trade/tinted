@@ -124,9 +124,9 @@ export function poolExit(gross: number, terms: PrivacyTerms | null, parts = 1): 
 /** The privacy level chosen in Settings. */
 export const privacyLevel = (): PrivacyLevel => (useMode.getState().extraPrivacy ? "extra" : "standard");
 
-/** How many parts `amount` leaves the pool in, given the relayer's minimum per withdrawal. */
-export function exitParts(amount: number, terms: PrivacyTerms | null): number {
-  return partsFor(amount, poolExit(0, terms).minimum);
+/** How many parts `amount` leaves the pool in, given the relayer's minimum per withdrawal. One when moving now. */
+export function exitParts(amount: number, terms: PrivacyTerms | null, now = useMode.getState().moveNow): number {
+  return now ? 1 : partsFor(amount, poolExit(0, terms).minimum);
 }
 
 export interface FundQuote {
@@ -263,6 +263,8 @@ export interface Job {
   /** The parts (gross USDC) the money leaves the pool in, and when each may go (ms). Set once it is in the pool. */
   parts?: number[];
   at?: number[];
+  /** Chosen "Now": the money leaves the pool at once and whole. */
+  now?: boolean;
 }
 
 const JOB_KEY = "tinted.job.v1";
@@ -353,6 +355,7 @@ export function newFundJob(p: { desk: string; main: string; amount: number; targ
     steps: keys.map((key) => ({ key, label: FUND_LABELS[key]!, status: "pending" })),
     marks: {},
     returnTo: p.returnTo,
+    now: useMode.getState().moveNow,
   };
   hydrateJob();
   useJob.setState({ job });
@@ -380,6 +383,7 @@ export function newCashOutJob(p: { desk: string; main: string; amount: number })
     steps: keys.map((key) => ({ key, label: CASH_LABELS[key]!, status: "pending" })),
     marks: { fromPhoenix: Math.max(0, fromPhoenix) },
     returnTo: null,
+    now: useMode.getState().moveNow,
   };
   hydrateJob();
   useJob.setState({ job });
@@ -574,15 +578,17 @@ async function runStep(key: JobStep["key"], main: MainWalletSigner | null, detai
 }
 
 /**
- * Splits the job's amount into parts and gives each a random time to leave the pool, counted from `from`. Funding
- * also holds orders back until the first part may go, so an order cannot pull money out right after the deposit.
+ * Splits the job's amount into parts and gives each a random time to leave the pool, counted from `from`, or one
+ * part at once when the person chose "Now". Funding also holds orders back until the first part may go, so an order
+ * cannot pull money out right after the deposit.
  */
 function planExit(amount: number, from: number, funding: boolean): { parts: number[]; at: number[] } {
   const terms = useFunds.getState().terms;
-  const n = exitParts(amount, terms);
-  const parts = splitAmount(amount, n, poolExit(0, terms).minimum);
-  const at = scheduleParts(from, parts.length, privacyLevel());
+  const now = !!current().now;
+  const parts = now ? [amount] : splitAmount(amount, exitParts(amount, terms, false), poolExit(0, terms).minimum);
+  const at = now ? [from] : scheduleParts(from, parts.length, privacyLevel());
   setJob({ parts, at });
+  // "Now" also frees orders to use the pool at once.
   if (funding) useMode.getState().setPoolReadyAt(at[0]);
   return { parts, at };
 }

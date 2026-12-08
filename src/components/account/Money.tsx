@@ -21,10 +21,25 @@ import {
 import { backToOrder, ensureUnlocked, useMoneyUi } from "@/lib/money-ui";
 import { useTrader } from "@/lib/perps/trader";
 import { privacy } from "@/lib/privacy";
-import { Btn, Caps, Field, Progress, Row } from "../ui";
+import { Btn, Caps, Field, Progress, Row, Seg } from "../ui";
+
+/** Now: at once and whole. Private: spread out over time (see privacy/mix). */
+function Speed({ now, onChange }: { now: boolean; onChange: (now: boolean) => void }) {
+  return (
+    <Seg
+      value={now ? "now" : "private"}
+      onChange={(v) => onChange(v === "now")}
+      options={[
+        { value: "private", label: "Private" },
+        { value: "now", label: "Now" },
+      ]}
+    />
+  );
+}
 
 /** Said once in each money sheet: when the money arrives, and why it takes a while. */
-function exitNote(extra: boolean, parts: number): string {
+function exitNote(extra: boolean, parts: number, now: boolean): string {
+  if (now) return "Arrives in about a minute. Amounts and timing can link the two wallets.";
   const when = extra ? (parts > 1 ? "in parts over a few hours" : "within a few hours") : parts > 1 ? "in parts over about an hour" : "within half an hour";
   return `Arrives ${when}, so it does not line up with your deposit.`;
 }
@@ -72,7 +87,7 @@ export function AddFunds() {
   const b = useFunds((s) => s.b);
   const target = usePathname()?.startsWith("/trade/predictions") ? "wallet" : "perps";
   const [amount, setAmount] = useState(prefill ? String(prefill) : "");
-  const extra = useMode((s) => s.extraPrivacy);
+  const { extraPrivacy: extra, moveNow, setMoveNow } = useMode();
   const [busy, setBusy] = useState(false);
   useQuoteInputs();
 
@@ -84,7 +99,7 @@ export function AddFunds() {
 
   const amt = Number(amount) || 0;
   const q = quoteFund(amt, target);
-  const note = exitNote(extra, q.parts);
+  const note = exitNote(extra, q.parts, moveNow);
   const problem = !main ? "Connect your wallet" : q.problem;
 
   const start = async () => {
@@ -126,6 +141,7 @@ export function AddFunds() {
           ))}
         </div>
       </div>
+      <Speed now={moveNow} onChange={setMoveNow} />
       {amt > 0 && (
         <div className="border-t border-line pt-2">
           <Row leader k="Pool fee" v={usdc(q.fee)} tone="muted" />
@@ -155,7 +171,7 @@ export function CashOut() {
   const receiver = useReceiver();
   const [amount, setAmount] = useState("");
   const [touched, setTouched] = useState(false);
-  const extra = useMode((s) => s.extraPrivacy);
+  const { extraPrivacy: extra, moveNow, setMoveNow } = useMode();
   const [busy, setBusy] = useState(false);
   useQuoteInputs();
   const max = cashOutMax();
@@ -169,7 +185,9 @@ export function CashOut() {
 
   const amt = Number(amount) || 0;
   const q = quoteCashOut(amt);
-  const note = exitNote(extra, q.parts);
+  // Money already in the pool goes back at once; only what goes into the pool from the Tinted wallet waits.
+  const viaPool = amt - (useFunds.getState().b.shieldedUsdc ?? 0) > 1e-6;
+  const note = viaPool ? exitNote(extra, q.parts, moveNow) : "Arrives in about a minute.";
   const problem = !receiver ? "Connect your wallet" : q.problem;
 
   const start = async () => {
@@ -209,6 +227,7 @@ export function CashOut() {
           </button>
         }
       />
+      {viaPool && <Speed now={moveNow} onChange={setMoveNow} />}
       {amt > 0 && (
         <div className="border-t border-line pt-2">
           <Row leader k="Pool fee" v={usdc(q.fee)} tone="muted" />
@@ -218,7 +237,7 @@ export function CashOut() {
       <Btn tone="paper" size="lg" className="w-full" busy={busy} disabled={!!problem} onClick={start}>
         {problem ?? `Cash out ${fmtSize(amt, 2)} USDC`}
       </Btn>
-      {q.parts > 1 || amt - (useFunds.getState().b.shieldedUsdc ?? 0) > 1e-6 ? <p className="text-[11px] leading-relaxed text-faint">{note}</p> : null}
+      <p className="text-[11px] leading-relaxed text-faint">{note}</p>
     </div>
   );
 }
